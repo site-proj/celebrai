@@ -18,12 +18,13 @@
   const bell = (x, w) => Math.exp(-(x / w) * (x / w));
   const ease = (t) => t * t * (3 - 2 * t);
   const PROT_NEAR = 120, PROT_FADE = 140;           // px: proteção dos botões contra o véu das nuvens
+  const PROTECT = '.synopsis-head, .synopsis-acts, .synopsis-text, .solists-head, .solo-cover, .cast-heading, .cast-rail, .cast-rail-controls, .personal-content, .personal-preview, .finale-content';
   const el = (tag, cls, parent) => { const n = document.createElement(tag); if (cls) n.className = cls; if (parent) parent.appendChild(n); return n; };
   const img = (file, cls, parent) => { const n = el('img', cls, parent); n.src = BASE + file; n.alt = ''; n.decoding = 'async'; n.draggable = false; return n; };
 
   let vw = innerWidth, vh = innerHeight, mobile = vw <= 700;
   let sections = [], seams = [], hots = [], world, fixed, flare, dust, travelLayer;
-  let mouseX = .5, mouseY = .3, scrollY0 = scrollY, velocity = 0, intensity = 0, traveling = false;
+  let mouseX = .5, mouseY = .3, scrollY0 = scrollY, velocity = 0, intensity = 0, traveling = false, act = 0;
 
   /* ---------- montagem ---------- */
   function whenReady(fn) {
@@ -118,6 +119,13 @@
       // a câmera dá zoom a partir dos botões, para que eles não saiam da dobra
       if (!s.classList.contains('fold-opening')) box.style.transformOrigin = `50% ${(s.hotY * 100).toFixed(2)}%`;
     });
+    /* pessoas e informações das dobras montadas em HTML: as nuvens não passam por cima delas */
+    // nas dobras com arte o título fica no alto da imagem: a faixa de cima também é protegida
+    sections.forEach((s) => { if (s.classList.contains('fold') && !s.classList.contains('fold-opening')) hots.push({ top: s.top, bottom: s.top + s.h * .3 }); });
+    document.querySelectorAll(PROTECT).forEach((n) => {
+      const r = n.getBoundingClientRect();
+      if (r.height) hots.push({ top: r.top + scrollY, bottom: r.bottom + scrollY });
+    });
     const dpr = Math.min(devicePixelRatio || 1, 1.5);
     dust.width = vw * dpr; dust.height = vh * dpr; dust.dpr = dpr;
     seedDust();
@@ -161,6 +169,9 @@
     const sy = scrollY;
     velocity = velocity * .85 + (sy - scrollY0) * .15 * (16 / Math.max(dt, 1)); scrollY0 = sy;
     const center = sy + vh * .5;
+    /* as nuvens só aparecem enquanto a pessoa rola a página; parada, a tela fica limpa */
+    const want = traveling ? 1 : clamp(Math.abs(velocity) / 4, 0, 1);
+    act += (want - act) * (want > act ? .25 : .045);
 
     /* passagens de nuvem */
     let I = 0, P = 0;
@@ -187,7 +198,7 @@
         }
       }
       P = Math.max(P, prot);
-      const keep = (k) => 1 - prot * k;
+      const keep = (k) => (RM ? 1 : act) * (1 - prot * k);
       if (RM) {
         L.back.style.opacity = (.55 * keep(.8)).toFixed(3); L.left.style.opacity = L.right.style.opacity = (.5 * keep(.7)).toFixed(3);
         L.front.style.opacity = 0; L.wisp.style.opacity = (.35 * keep(.95)).toFixed(3); L.glow.style.opacity = (.4 * keep(.95)).toFixed(3);
@@ -195,12 +206,17 @@
       }
       const out = clamp(-q, 0, 1.5);                   // já atravessou: nuvens se abrem
       const inn = clamp(q, 0, 1.5);                    // ainda vai atravessar
-      const spread = ease(clamp(Math.abs(q) / .9, 0, 1));
+      /* com a tela parada as nuvens continuam, mas se afastam para as laterais
+         e para a faixa da emenda, longe de pessoas e textos */
+      const rest = 1 - act;
+      const spread = Math.max(ease(clamp(Math.abs(q) / .9, 0, 1)), rest);
+      const sideX = spread * (mobile ? 42 : 26) + rest * (mobile ? 22 : 10);
+      const keepRest = (k, base, kr) => (act + rest * base) * (1 - prot * (k * act + kr * rest));
       L.back.style.transform = `translate(-50%,calc(-50% + ${q * 14}vh)) scale(${(1 + out * .35) * (seam.boost > 1 ? 1.15 : 1)})`;
-      L.back.style.opacity = Math.min(1, near * .85 * seam.boost * keep(.75)).toFixed(3);
-      L.left.style.transform = `translate(${-spread * (mobile ? 42 : 26)}vw, calc(-55% + ${-q * 22}vh)) scale(${1 + out * .5})`;
-      L.right.style.transform = `translate(${spread * (mobile ? 42 : 26)}vw, calc(-45% + ${-q * 30}vh)) scale(${1 + out * .55})`;
-      L.left.style.opacity = L.right.style.opacity = (bell(q, .6) * .9 * keep(.7)).toFixed(3);
+      L.back.style.opacity = Math.min(1, near * .85 * seam.boost * keepRest(.75, .45, .9)).toFixed(3);
+      L.left.style.transform = `translate(${-sideX}vw, calc(-55% + ${-q * 22}vh)) scale(${1 + out * .5})`;
+      L.right.style.transform = `translate(${sideX}vw, calc(-45% + ${-q * 30}vh)) scale(${1 + out * .55})`;
+      L.left.style.opacity = L.right.style.opacity = (bell(q, .6) * .9 * keepRest(.7, .85, .35)).toFixed(3);
       L.wisp.style.transform = `translate(-50%, calc(-50% + ${-q * 46}vh)) scale(${1.1 + out * .8})`;
       L.wisp.style.opacity = (bell(q + .05, mobile ? .24 : .32) * .7 * keep(.95)).toFixed(3);
       const fz = 1 + out * 2.4 + inn * .2;
@@ -209,7 +225,7 @@
       L.glow.style.opacity = (bell(q, mobile ? .22 : .3) * .6 * keep(.95)).toFixed(3);
       L.glow.style.transform = `translate(-50%,-50%) scale(${1 + pass * .35})`;
     }
-    if (!traveling) I *= (mobile ? .5 : 1) * (1 - P * .8);
+    if (!traveling) I *= (mobile ? .5 : 1) * (1 - P * .8) * act;
     else I = 1;
     intensity = intensity * .8 + I * .2;
     fixed.style.setProperty('--fx-i', intensity.toFixed(3));
@@ -257,7 +273,7 @@
       const x = sx + (cx - sx) * n.k * 2, y = syy + (cy - syy) * n.k * 2;
       n.style.transform = `translate(${x}px,${y}px) translate(-50%,-50%)`;
     }
-    flare.style.opacity = ((RM ? .35 : .5 + intensity * .5) * (RM ? 1 : cross) * (1 - P * .6)).toFixed(3);
+    flare.style.opacity = ((RM ? .35 : .32 + act * .18 + intensity * .4) * (RM ? 1 : cross) * (1 - P * .6)).toFixed(3);
 
     if (!RM) drawDust(now, dt);
   }
@@ -267,7 +283,7 @@
   /* ---------- revelações com profundidade ---------- */
   function reveals() {
     const targets = [
-      '.solists-head', '.solo-cover', '.cast-heading', '.cast-rail', '.cast-rail-controls',
+      '.synopsis-head', '.synopsis-acts', '.synopsis-text', '.solists-head', '.solo-cover', '.cast-heading', '.cast-rail', '.cast-rail-controls',
       '.personal-content:not(.personal-share)', '.personal-preview', '.personal-share', '.finale-content',
     ];
     const nodes = document.querySelectorAll(targets.join(','));

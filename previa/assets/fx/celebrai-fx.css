@@ -113,7 +113,7 @@
    ===================================================================== */
 html.fx .solists.blend,html.fx .personal-invite{position:relative;isolation:isolate;overflow:clip}
 html.fx .solists.blend{background:none!important}
-html.fx .solists.blend::before,html.fx .personal-invite::before{
+html.fx .solists.blend::before,html.fx .personal-invite::before,html.fx .synopsis::before{
   content:"";position:absolute;z-index:-1;inset:0;left:0;right:0;top:0;bottom:0;width:auto;height:auto;filter:none;pointer-events:none;
   background:linear-gradient(180deg,rgba(255,250,238,.0) 0%,rgba(255,250,238,0) 55%,rgba(255,246,228,.55) 100%),
     url(ceu-raios.webp) center 78% / cover no-repeat,#5d97d4;
@@ -180,3 +180,47 @@ html.fx .celebrai-finale img{filter:drop-shadow(0 6px 18px rgba(255,250,236,.9))
 @media(max-width:700px){
   html.fx .celebrai-finale::after{background-image:linear-gradient(180deg,rgba(255,249,238,.78) 0,rgba(255,249,238,.5) 30%,rgba(255,247,232,.34) 62%,rgba(238,244,250,.55) 100%),url(ceu-raios-m.webp)}
 }
+
+/* =====================================================================
+   EMENDAS SEM NUVEM: quando a página está parada as nuvens somem, então
+   as dobras se fundem por uma sobreposição maior e mais suave
+   ===================================================================== */
+html.fx main{--ov:clamp(34px,4.6vw,80px)}
+html.fx main .fold-local{--ov:clamp(18px,2.6vw,44px);--art-feather:clamp(14px,2vw,34px)}
+@media(max-width:700px){html.fx main{--ov:34px}}
+
+/* Elenco: nome do personagem legível sobre o céu claro */
+html.fx .cast-card .cast-card-name,html.fx .cast-card:not(.is-current) .cast-card-name{
+  filter:drop-shadow(0 1px 0 rgba(61,37,6,.9)) drop-shadow(0 0 5px rgba(4,22,46,.95)) drop-shadow(0 2px 12px rgba(4,22,46,.75))!important;opacity:1}
+
+/* fundos das dobras em HTML: a câmera só aproxima a partir do topo. Sem
+   deslocamento vertical, a faixa de fusão com a dobra de cima não se move
+   e a borda da dobra anterior não aparece cortada */
+html.fx .solists.blend::before,html.fx .personal-invite::before,html.fx .cast-carousel.fx-cam::before{translate:none!important;rotate:none!important;transform-origin:50% 0}
+html.fx .celebrai-finale::after{translate:none;transform-origin:50% 0}
+/* a dobra seguinte cobre a borda de baixo: o conteúdo ganha esse espaço a mais */
+html.fx .cast.blend.cast-carousel{padding-bottom:calc(var(--ov) + clamp(1.75rem,5vw,4rem))}
+html.fx .solists.blend{padding-bottom:calc(var(--ov) + clamp(1.25rem,3vw,2.5rem))}
+html.fx .personal-invite{padding-bottom:calc(var(--ov) + clamp(2.5rem,5vw,5rem))}
+/* Envie o convite: título com dourado mais escuro, legível sobre o cartão claro */
+html.fx .personal-content h2{background:linear-gradient(180deg,#d09a3c 0%,#a8711f 45%,#7a4c12 80%,#5e3a0b);-webkit-background-clip:text;background-clip:text;
+  filter:drop-shadow(0 1px 0 rgba(255,250,236,.9)) drop-shadow(0 2px 6px rgba(11,42,85,.18))}
+
+/* dobras com arte: o degradê de fusão fica na própria dobra (que não se move),
+   e não na arte (que a câmera aproxima). Assim a emenda nunca vira um corte reto */
+html.fx main .fold.blend:not(.fold-opening){
+  -webkit-mask-image:linear-gradient(to bottom,transparent 0,rgba(0,0,0,.35) calc(var(--ov) * .4),#000 var(--ov));
+  mask-image:linear-gradient(to bottom,transparent 0,rgba(0,0,0,.35) calc(var(--ov) * .4),#000 var(--ov))}
+
+/* Elenco: contador e setas num vidro escuro, legíveis sobre as nuvens claras */
+html.fx .cast-rail-controls{width:fit-content;max-width:calc(100% - 2rem);margin-inline:auto;padding:.35rem .55rem;border-radius:999px;
+  background:rgba(9,38,78,.42);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);box-shadow:0 6px 20px rgba(9,38,78,.22)}
+html.fx .cast-rail-count,html.fx .cast-rail-count b{color:#fff6df}
+/* celular: os Solistas cobrem pouco o pé da Jornada, onde fica "ATO III · ETERNIDADE" */
+@media(max-width:700px){html.fx main #solistas{--ov:14px}}
+
+/* Sinopse: o mesmo céu com raios dos Solistas, com nuvem no pé */
+html.fx .synopsis::after{content:"";position:absolute;z-index:-1;left:-10%;right:-10%;bottom:-2%;height:30%;pointer-events:none;
+  background:url(cloud-bank.webp) center bottom / 100% auto no-repeat;opacity:.9;animation:fx-drift 28s ease-in-out infinite alternate}
+html.fx .synopsis::before{translate:none!important;transform-origin:50% 0}
+@media(prefers-reduced-motion:reduce){html.fx .synopsis::after{animation:none}}
