@@ -553,6 +553,6 @@ html.fx main #jornada.fold.blend{-webkit-mask-image:none!important;mask-image:no
 html.fx #jornada .desktop-art-wrap{-webkit-mask-image:none!important;mask-image:none!important}
 html.fx #elenco::before{
   background-image:
-    linear-gradient(rgba(244,248,252,.16),rgba(244,248,252,.06) 50%,rgba(110,152,190,.24) 82%,#eff4f8),
+    linear-gradient(rgba(248,251,254,.10),rgba(248,251,254,.03) 50%,rgba(125,163,197,.16) 82%,#eff4f8),
     url(../img/retratos/ceu-elenco.jpg)!important}
 html.fx .cast-card-name{display:none!important}
