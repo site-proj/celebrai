@@ -556,3 +556,23 @@ html.fx #elenco::before{
     linear-gradient(rgba(248,251,254,.10),rgba(248,251,254,.03) 50%,rgba(125,163,197,.16) 82%,#eff4f8),
     url(../img/retratos/ceu-elenco.jpg)!important}
 html.fx .cast-card-name{display:none!important}
+/* =====================================================================
+   BRILHO PASSANDO NOS BOTOES (aprovado em 29/11/2026)
+   Faixa de luz que varre os botoes (areas de clique sobre a arte + botoes reais).
+   ===================================================================== */
+@keyframes btn-glint{
+  0%{transform:translateX(-140%) skewX(-18deg);opacity:0}
+  12%{opacity:1}
+  60%{opacity:1}
+  100%{transform:translateX(140%) skewX(-18deg);opacity:0}
+}
+html.fx .hot{overflow:hidden;border-radius:12px}
+html.fx .action,html.fx .solo-cover{position:relative;overflow:hidden}
+html.fx .hot::after,html.fx .action::after,html.fx .solo-cover::after{
+  content:"";position:absolute;top:0;bottom:0;left:0;width:55%;
+  pointer-events:none;mix-blend-mode:screen;z-index:2;
+  background:linear-gradient(100deg,transparent 0,rgba(255,255,255,.6) 50%,transparent 100%);
+  transform:translateX(-140%) skewX(-18deg);
+  animation:btn-glint 4.2s ease-in-out infinite;animation-delay:1.5s}
+@media(prefers-reduced-motion:reduce){
+  html.fx .hot::after,html.fx .action::after,html.fx .solo-cover::after{animation:none;display:none}}
