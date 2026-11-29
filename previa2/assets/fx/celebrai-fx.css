@@ -511,3 +511,12 @@ html.fx .syn-carousel li[data-pos="0"] .syn-card-name{font-size:clamp(.9rem,1.4v
 html.fx .synopsis-lead,html.fx .synopsis-text p,html.fx .synopsis-text p:first-child{
   font-family:var(--f-serif)!important;font-style:italic!important;font-weight:600!important;color:#7a4436!important;
   font-size:calc(var(--t-body) * 1.08)!important;line-height:1.55!important;letter-spacing:.005em}
+/* 8. Abertura no celular sem emendas: a faixa reta do lens flare saiu (parecia um corte),
+   o anel do flare não passa mais sobre o botão e o pé da arte se dissolve no céu */
+.fx-flare .fl-streak{display:none}
+@media(max-width:700px),(orientation:portrait){
+  .fx-flare .fl-c,.fx-flare .fl-e{display:none}
+  html.fx .fold-opening .desktop-art-wrap{
+    -webkit-mask-image:linear-gradient(180deg,transparent 0,#000 7%,#000 92%,rgba(0,0,0,.55) 97%,transparent 100%),linear-gradient(90deg,transparent 0,#000 3%,#000 97%,transparent 100%);
+    mask-image:linear-gradient(180deg,transparent 0,#000 7%,#000 92%,rgba(0,0,0,.55) 97%,transparent 100%),linear-gradient(90deg,transparent 0,#000 3%,#000 97%,transparent 100%)}
+}
