@@ -587,3 +587,27 @@ html.fx .hero-cta-nudge{display:none!important}
     background:linear-gradient(to top,rgba(249,244,235,.92) 0,rgba(249,244,235,.5) 45%,rgba(249,244,235,0) 100%)!important;
     height:clamp(30px,5vw,52px)!important;transform:none!important;filter:blur(.5px)!important}
 }
+/* =====================================================================
+   EFEITOS DA ABERTURA — trombetas dos anjos (inspirado no previa-tema-ceu.html)
+   Aneis dourados que "soam" nas duas trombetas, ancorados na arte
+   (horizontal no desktop/tablet; vertical no celular).
+   ===================================================================== */
+@keyframes cel-trumpet{0%{transform:translate(-50%,-50%) scale(.15);opacity:0}16%{opacity:1}70%{opacity:.22}100%{transform:translate(-50%,-50%) scale(2.1);opacity:0}}
+html.fx .hero-effects::before,html.fx .hero-effects::after,html.fx .hero-clouds::before,html.fx .hero-clouds::after{
+  content:"";position:absolute;width:40px;height:40px;border-radius:50%;
+  border:2.5px solid rgba(255,235,175,.95);
+  box-shadow:0 0 22px rgba(255,214,130,.8),inset 0 0 12px rgba(255,222,150,.55);
+  transform:translate(-50%,-50%) scale(.15);opacity:0;pointer-events:none;z-index:4;
+  animation:cel-trumpet 3s cubic-bezier(.2,.6,.3,1) infinite}
+html.fx .hero-effects::before{left:28%;top:23%}
+html.fx .hero-effects::after{left:77.5%;top:19.5%;animation-delay:.4s}
+html.fx .hero-clouds::before{left:28%;top:23%;animation-delay:1.5s}
+html.fx .hero-clouds::after{left:77.5%;top:19.5%;animation-delay:1.9s}
+@media(max-width:700px){
+  html.fx .hero-effects::before{left:35%;top:43.5%}
+  html.fx .hero-effects::after{left:65%;top:43.5%}
+  html.fx .hero-clouds::before{left:35%;top:43.5%}
+  html.fx .hero-clouds::after{left:65%;top:43.5%}
+}
+@media(prefers-reduced-motion:reduce){
+  html.fx .hero-effects::before,html.fx .hero-effects::after,html.fx .hero-clouds::before,html.fx .hero-clouds::after{animation:none!important;opacity:.45;transform:translate(-50%,-50%) scale(1)}}
