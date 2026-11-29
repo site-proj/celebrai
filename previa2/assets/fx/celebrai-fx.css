@@ -576,3 +576,14 @@ html.fx .hot::after,html.fx .action::after,html.fx .solo-cover::after{
   animation:btn-glint 4.2s ease-in-out infinite;animation-delay:1.5s}
 @media(prefers-reduced-motion:reduce){
   html.fx .hot::after,html.fx .action::after,html.fx .solo-cover::after{animation:none;display:none}}
+/* =====================================================================
+   29/11 (3a rodada)
+   - Remove a seta (chevron) que pulsa perto do Abrir convite.
+   - Nuvem do topo do Local (mobile) menos artificial: degrade suave.
+   ===================================================================== */
+html.fx .hero-cta-nudge{display:none!important}
+@media(max-width:700px){
+  html.fx main #local::before{
+    background:linear-gradient(to top,rgba(249,244,235,.92) 0,rgba(249,244,235,.5) 45%,rgba(249,244,235,0) 100%)!important;
+    height:clamp(30px,5vw,52px)!important;transform:none!important;filter:blur(.5px)!important}
+}
