@@ -422,3 +422,92 @@ html.fx .synopsis::before{-webkit-mask-image:none!important;mask-image:none!impo
     linear-gradient(180deg,#f6ece2 0%,#f7f6f4 18%,#eef4fb 45%,#e2edf9 80%,#d6e7f8 100%)!important}
 @media(max-width:700px){html.fx .synopsis::before{background-size:420% auto,360% auto,auto!important}}
 @media(max-width:400px){html.fx .synopsis-acts li > span:last-child{letter-spacing:.04em;padding:.28rem .6rem;font-size:.8rem}}
+
+/* =====================================================================
+   AJUSTES B (29/11): emendas sem linha, texto da Jornada livre, botão com brilho,
+   títulos do Solistas/Elenco no estilo das artes, Sinopse em movimento, brilho nas nuvens
+   ===================================================================== */
+/* 1. emendas: a seção não corta mais a própria nuvem no pé (o corte virava uma linha reta) */
+html.fx main#inicio>section:not(.fold-opening){overflow-x:clip!important;overflow-y:visible!important}
+/* a seção de cima fica opaca antes de a de baixo terminar: a borda de baixo nunca aparece */
+html.fx .solists.blend::before,html.fx .personal-invite::before,html.fx .synopsis::before,html.fx .cast-carousel::before{
+  -webkit-mask-image:linear-gradient(to bottom,transparent,#000 calc(var(--ov) * .7))!important;mask-image:linear-gradient(to bottom,transparent,#000 calc(var(--ov) * .7))!important}
+html.fx main .fold.blend:not(.fold-opening){
+  -webkit-mask-image:linear-gradient(to bottom,transparent 0,rgba(0,0,0,.4) calc(var(--ov) * .3),#000 calc(var(--ov) * .7));
+  mask-image:linear-gradient(to bottom,transparent 0,rgba(0,0,0,.4) calc(var(--ov) * .3),#000 calc(var(--ov) * .7))}
+/* Envie o convite: fundo opaco por baixo do degradê claro (antes o azul da página vazava na emenda) */
+html.fx .personal-invite::before{background-color:#9cc0e4}
+/* Abertura → céu: o céu entra por cima do pé da arte, em degradê, sem degrau de cor */
+html.fx .sky-passage{margin-top:-64px;-webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 64px);mask-image:linear-gradient(to bottom,transparent 0,#000 64px)}
+
+/* 2. Sinopse → Jornada: o título da arte não fica sob o degradê de fusão */
+html.fx main #jornada.fold.blend{
+  -webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 calc(var(--ov) * .45));mask-image:linear-gradient(to bottom,transparent 0,#000 calc(var(--ov) * .45))}
+
+/* 3. botão "Assistir ao vídeo": anel de luz pulsando e um reflexo que passa, convidando ao clique */
+html.fx .solo-cover-label{overflow:visible;isolation:isolate;
+  background:linear-gradient(105deg,#0b2f63 0%,#0b2f63 38%,#2a5d98 50%,#0b2f63 62%,#0b2f63 100%) 0 0 / 260% 100% no-repeat;
+  box-shadow:0 0 0 1px #e9bf73,0 6px 22px rgba(5,28,60,.45),0 0 18px rgba(255,214,140,.55);animation:fx-btn-shine 3.6s ease-in-out infinite}
+html.fx .solo-cover-label::after{content:"";position:absolute;inset:-2px;border-radius:inherit;pointer-events:none;z-index:-1;
+  box-shadow:0 0 0 2px rgba(255,222,150,.9),0 0 22px 6px rgba(255,214,140,.6);opacity:0;animation:fx-btn-ring 2.4s ease-out infinite}
+@keyframes fx-btn-ring{0%{opacity:.85;transform:scale(1)}80%,100%{opacity:0;transform:scale(1.16,1.5)}}
+@keyframes fx-btn-shine{0%,55%{background-position:100% 0}85%,100%{background-position:0 0}}
+html.fx .fx-off .solo-cover-label,html.fx .fx-off .solo-cover-label::after{animation-play-state:paused}
+
+/* 4. títulos do Solistas e do Elenco no estilo das artes (Cinzel dourado com contorno, como "Onde a eternidade começa") */
+html.fx .solists-head h2,html.fx .cast-carousel .cast-heading h2{
+  font:700 var(--t-title)/1.05 var(--f-caps)!important;letter-spacing:.04em;text-transform:none;
+  background:linear-gradient(180deg,#fff6d2 0%,#f7d98c 34%,#e2a945 58%,#b5781f 82%,#8a5713 100%);-webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 1px 0 #5a3608) drop-shadow(0 2px 1px rgba(60,34,4,.55)) drop-shadow(0 6px 16px rgba(6,32,70,.5))}
+html.fx .solists-eyebrow,html.fx .cast-carousel .cast-heading::before{font-weight:700!important;letter-spacing:.32em!important;color:#fff!important;
+  text-shadow:0 1px 2px rgba(5,28,60,.95),0 0 14px rgba(5,28,60,.7),0 0 2px rgba(5,28,60,.9)!important}
+
+/* 5. Sinopse: três quadros inclinados (Céu, Belém, Eternidade); o do centro em destaque.
+   Clicar num quadro do lado traz ele para o centro */
+html.fx .syn-carousel{position:relative;list-style:none;margin:clamp(.5rem,2vw,1.5rem) auto;padding:0;width:min(100%,60rem);
+  height:clamp(230px,33vw,400px);perspective:1400px}
+html.fx .syn-carousel li{position:absolute;left:50%;top:50%;width:clamp(170px,31vw,360px);aspect-ratio:570/435;
+  transform:translate(-50%,-50%) var(--pt);z-index:var(--pz,1);transition:transform .8s cubic-bezier(.2,.75,.2,1),filter .6s ease,opacity .6s ease}
+html.fx .syn-carousel li[data-pos="0"]{--pt:scale(1.28);--pz:3}
+html.fx .syn-carousel li[data-pos="-1"]{--pt:translateX(-100%) rotateY(16deg) scale(.9);filter:saturate(.9) brightness(.97)}
+html.fx .syn-carousel li[data-pos="1"]{--pt:translateX(100%) rotateY(-16deg) scale(.9);filter:saturate(.9) brightness(.97)}
+html.fx .syn-carousel button{display:block;width:100%;height:100%;padding:0;border:0;background:none;cursor:pointer;position:relative;
+  transform:skewX(-7deg);border-radius:18px;overflow:hidden;
+  box-shadow:0 0 0 2px rgba(241,205,132,.95),0 0 0 5px rgba(255,250,235,.55),0 22px 50px rgba(9,46,92,.35)}
+html.fx .syn-carousel li[data-pos="0"] button{cursor:default;box-shadow:0 0 0 2px #f1cd84,0 0 0 6px rgba(255,250,235,.7),0 0 34px rgba(255,214,140,.6),0 30px 70px rgba(9,46,92,.4)}
+html.fx .syn-carousel button:focus-visible{outline:3px solid #ffe2a3;outline-offset:6px}
+html.fx .syn-card-img{position:absolute;inset:-2% -8%;background:center / cover no-repeat;transform:skewX(7deg)}
+html.fx .syn-card-name{position:absolute;left:9%;bottom:9%;transform:skewX(7deg);padding:.4rem 1rem;border-radius:999px;
+  background:rgba(255,252,244,.94);border:1px solid #e9bf73;color:#12305a;font:700 clamp(.8rem,1.3vw,1rem)/1 var(--f-serif);letter-spacing:.02em;
+  box-shadow:0 4px 14px rgba(9,46,92,.25)}
+html.fx .syn-carousel li[data-pos="1"] .syn-card-name{left:auto;right:9%}
+html.fx .syn-carousel li[data-pos="0"] .syn-card-name{font-size:clamp(.9rem,1.4vw,1.1rem)}
+@media(max-width:700px){
+  html.fx .syn-carousel{height:clamp(190px,56vw,280px)}
+  html.fx .syn-carousel li{width:clamp(150px,46vw,240px)}
+  html.fx .syn-carousel li[data-pos="0"]{--pt:scale(1.12)}
+  html.fx .syn-carousel li[data-pos="-1"]{--pt:translateX(-66%) rotateY(18deg) scale(.72)}
+  html.fx .syn-carousel li[data-pos="1"]{--pt:translateX(66%) rotateY(-18deg) scale(.72)}
+}
+
+/* 6. brilho em algumas nuvens */
+.fx-glint{position:absolute;z-index:-1;width:calc(150px * var(--gk,1));height:calc(90px * var(--gk,1));translate:-50% -50%;pointer-events:none;border-radius:50%;
+  background:radial-gradient(closest-side,rgba(255,252,236,.95),rgba(255,226,160,.5) 40%,rgba(255,214,140,0) 100%);opacity:0;
+  animation:fx-glint 7s ease-in-out infinite}
+.fx-glint::after{content:"";position:absolute;left:50%;top:50%;width:70%;height:2px;translate:-50% -50%;border-radius:2px;
+  background:linear-gradient(90deg,transparent,rgba(255,255,248,.95),transparent)}
+@keyframes fx-glint{0%,100%{opacity:0;scale:.75}45%,60%{opacity:.85;scale:1}}
+.fx-off .fx-glint{animation-play-state:paused}
+@media(max-width:700px){.fx-glint{width:calc(100px * var(--gk,1));height:calc(60px * var(--gk,1))}}
+
+/* lens flare: aparece só nos trechos com luz na arte */
+.fx-flare{transition:opacity .25s linear}
+
+@media(prefers-reduced-motion:reduce){
+  html.fx .solo-cover-label,html.fx .solo-cover-label::after,.fx-glint{animation:none!important}
+  html.fx .syn-carousel li{transition:none}
+}
+/* 7. texto da Sinopse na fonte das artes: Cormorant Garamond itálico, marrom dourado */
+html.fx .synopsis-lead,html.fx .synopsis-text p,html.fx .synopsis-text p:first-child{
+  font-family:var(--f-serif)!important;font-style:italic!important;font-weight:600!important;color:#7a4436!important;
+  font-size:calc(var(--t-body) * 1.08)!important;line-height:1.55!important;letter-spacing:.005em}

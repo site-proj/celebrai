@@ -27,13 +27,20 @@
   const PASS = {
     abertura:     { k: 'travessia', cover: 1,   veil: .9,  tint: 'gold'  }, // Abertura → Convite
     convite:      { k: 'cortina',   cover: .95, veil: .8,  tint: 'sky'   }, // Convite → Sinopse
-    sinopse:      { k: 'subida',    cover: .95, veil: .82, tint: 'sky'   }, // Sinopse → A jornada
+    sinopse:      { k: 'subida',    cover: .95, veil: .82, tint: 'sky', shift: .12, out: .68 }, // Sinopse → A jornada
     jornada:      { k: 'clarao',    cover: .85, veil: .72, tint: 'gold'  }, // A jornada → Solistas
     solistas:     { k: 'nevoa',     cover: .6,  veil: .42, tint: 'sky'   }, // Solistas → Elenco
     elenco:       { k: 'vento',     cover: .9,  veil: .78, tint: 'sky'   }, // Elenco → Ministérios
     frentes:      { k: 'densa',     cover: 1,   veil: .92, tint: 'white' }, // Ministérios → Envie o convite
-    compartilhar: { k: 'descida',   cover: .9,  veil: .8,  tint: 'sky'   }, // Envie o convite → Onde a eternidade começa
+    compartilhar: { k: 'descida',   cover: .9,  veil: .8,  tint: 'sky', shift: .2, out: .64 }, // Envie o convite → Onde a eternidade começa
     local:        { k: 'final',     cover: .92, veil: .82, tint: 'gold'  }, // Onde a eternidade começa → Encerramento
+  };
+  // lens flare: posição da luz em cada arte (fração da largura e da altura da seção); s = força
+  const FLARE = {
+    abertura: { x: .5, y: .2, mx: .5, my: .16, s: .75 },
+    jornada:  { x: .5, y: .42, mx: .5, my: .2, s: .7 },
+    solistas: { x: .5, y: .3, mx: .5, my: .26, s: .55 },
+    local:    { x: .63, y: .32, mx: .5, my: .5, s: .85 },
   };
   const HOT = '.hot, .personal-actions, #personalName, .solo-cover, .cast-rail-controls, .finale-content .action';
 
@@ -158,16 +165,22 @@
   /* ---------- poeira dourada (sprite pronto em vez de gradiente por partícula) ---------- */
   let motes = [], sprite = null;
   function seedDust() {
-    const n = RM ? 0 : mobile ? 22 : 48;
+    const n = RM ? 0 : mobile ? 14 : 30;
     motes = Array.from({ length: n }, () => ({
       x: Math.random(), y: Math.random(), z: .3 + Math.random() * .9,
-      r: .6 + Math.random() * 2.2, vx: (Math.random() - .5) * .006, vy: -.004 - Math.random() * .01,
-      ph: Math.random() * 6.28, sp: .6 + Math.random() * 1.6,
+      r: .5 + Math.random() * 1.3, vx: (Math.random() - .5) * .004, vy: -.002 - Math.random() * .005,
+      ph: Math.random() * 6.28, sp: .35 + Math.random() * .9, rot: Math.random() * .6 - .3,
     }));
+    // cintilação de quatro pontas (estrela de luz), no lugar das bolinhas
     sprite = document.createElement('canvas'); sprite.width = sprite.height = 64;
-    const c = sprite.getContext('2d'), g = c.createRadialGradient(32, 32, 0, 32, 32, 32);
-    g.addColorStop(0, 'rgba(255,248,222,1)'); g.addColorStop(.25, 'rgba(255,222,150,.45)'); g.addColorStop(1, 'rgba(255,210,120,0)');
+    const c = sprite.getContext('2d');
+    const g = c.createRadialGradient(32, 32, 0, 32, 32, 12);
+    g.addColorStop(0, 'rgba(255,255,250,1)'); g.addColorStop(.35, 'rgba(255,240,200,.55)'); g.addColorStop(1, 'rgba(255,225,160,0)');
     c.fillStyle = g; c.fillRect(0, 0, 64, 64);
+    const ray = (w, h) => { const lg = c.createLinearGradient(32 - w, 0, 32 + w, 0); lg.addColorStop(0, 'rgba(255,236,190,0)'); lg.addColorStop(.5, 'rgba(255,252,240,.95)'); lg.addColorStop(1, 'rgba(255,236,190,0)'); c.fillStyle = lg; c.beginPath(); c.ellipse(32, 32, w, h, 0, 0, 6.29); c.fill(); };
+    ray(31, 1.3); c.save(); c.translate(32, 32); c.rotate(Math.PI / 2); c.translate(-32, -32); ray(31, 1.3); c.restore();
+    c.save(); c.translate(32, 32); c.rotate(Math.PI / 4); c.translate(-32, -32); ray(14, .8); c.rotate(0); c.restore();
+    c.save(); c.translate(32, 32); c.rotate(-Math.PI / 4); c.translate(-32, -32); ray(14, .8); c.restore();
   }
   function drawDust(t, dt) {
     const c = dust.getContext('2d'), d = dust.dpr, W = dust.width, H = dust.height;
@@ -177,9 +190,9 @@
       m.x += m.vx * dt * m.z; m.y += (m.vy * m.z - velocity * .00009 * m.z) * dt;
       if (m.y < -.05) { m.y = 1.05; m.x = Math.random(); } if (m.y > 1.05) m.y = -.05;
       if (m.x < -.05) m.x = 1.05; if (m.x > 1.05) m.x = -.05;
-      const tw = .45 + .55 * Math.sin(t * .001 * m.sp + m.ph);
-      const R = m.r * d * (1 + m.z) * (1 + intensity * .6) * 4;
-      c.globalAlpha = Math.min(1, (.25 + .55 * tw) * (.55 + intensity * .45));
+      const tw = Math.pow(Math.max(0, Math.sin(t * .001 * m.sp + m.ph)), 3); // acende e apaga, como um brilho
+      const R = m.r * d * (1 + m.z) * (.55 + .7 * tw) * (1 + intensity * .4) * 6;
+      c.globalAlpha = Math.min(1, (.12 + .88 * tw) * (.6 + intensity * .4));
       c.drawImage(sprite, m.x * W - R, m.y * H - R, R * 2, R * 2);
     }
     c.globalAlpha = 1;
@@ -258,9 +271,11 @@
       const active = [];
       for (const seam of seams) {
         const span = seam.spanFix || Math.max(180, Math.min(base, seam.minH * .42));
-        let q = (seam.y - sy - vh * .5) / span;
+        // shift: a passagem acontece um pouco antes (a nuvem sai antes de o título da próxima seção chegar)
+        const sY = seam.y - (seam.cfg.shift || 0) * vh;
+        let q = (sY - sy - vh * .5) / span;
         // última passagem: a página acaba antes do fim da passagem, então ela é comprimida até o fim da rolagem
-        const start = seam.y - vh * .5 - span;
+        const start = sY - vh * .5 - span;
         if (start + 2 * span > maxY && sy > start) q = 1 - 2 * clamp((sy - start) / Math.max(1, maxY - start), 0, 1);
         if (Math.abs(q) < 1.05) active.push({ seam, q });
       }
@@ -278,7 +293,8 @@
         }
         const u = clamp((1 - q) / 2, 0, 1);
         const a = smooth(0, .5, u), r = smooth(.5, 1, u);
-        let c = smooth(.16, .46, u) * (1 - smooth(.54, .84, u));
+        const out = cfg.out || .84;
+        let c = smooth(.16, .46, u) * (1 - smooth(Math.min(.54, out - .16), out, u));
         /* botões e campos visíveis perto do meio da tela: a passagem encobre menos */
         let prot = 0;
         if (!seam.gap) for (const h of hots) {
@@ -328,23 +344,24 @@
       }
     }
 
-    /* lens flare */
-    const t = now * .001;
-    const u = Math.sin(t * .07 + sy * .0007);
-    const side = u < 0 ? -1 : 1;
-    const fxp = clamp(.2 + .21 * Math.abs(u) + (mouseX - .5) * -.06 * side, .2, .42);
-    const sx = vw * (.5 + side * fxp);
-    const syy = innerHeight * clamp(.075 + .045 * Math.cos(t * .05 + sy * .0005) + (mouseY - .5) * -.03, .03, .12);
-    const cross = smooth(0, .22, Math.abs(u));
-    const cx = vw * .5, cy = innerHeight * .55;
-    const hero = sections[0];
-    const heroVis = hero ? clamp(1 - (sy - hero.top) / hero.h, 0, 1) : 0;
-    flare.core.style.opacity = (.9 - .4 * heroVis).toFixed(3);
-    for (const n of flare.parts) {
-      const x = sx + (cx - sx) * n.k * 2, y = syy + (cy - syy) * n.k * 2;
-      n.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px) translate(-50%,-50%)`;
+    /* lens flare: só nos trechos com fonte de luz na arte; nasce na luz e cruza a tela conforme a rolagem */
+    let best = null, bw = 0;
+    for (const s of sections) {
+      const A = FLARE[s.id]; if (!A) continue;
+      const ax = mobile ? A.mx : A.x, ay = mobile ? A.my : A.y;
+      const py = s.top + s.h * ay - sy; // posição da luz na tela
+      const w = smooth(-.15, .25, py / innerHeight) * (1 - smooth(.55, .95, py / innerHeight));
+      if (w > bw) { bw = w; best = { x: vw * ax + (mouseX - .5) * 14, y: py, s: A.s }; }
     }
-    flare.style.opacity = ((RM ? .35 : .4 + intensity * .4) * (RM ? 1 : cross)).toFixed(3);
+    if (best) {
+      const cx = vw * .5 + (vw * .5 - best.x) * .35, cy = innerHeight * .62;
+      for (const n of flare.parts) {
+        const x = best.x + (cx - best.x) * n.k * 1.6, y = best.y + (cy - best.y) * n.k * 1.6;
+        n.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px) translate(-50%,-50%)`;
+      }
+    }
+    const fo = (bw * (best ? best.s : 0) * (RM ? .5 : 1)).toFixed(3);
+    if (flare.o !== fo) { flare.o = fo; flare.style.opacity = fo; flare.style.visibility = +fo > .01 ? 'visible' : 'hidden'; }
 
     if (!RM) drawDust(now, dt);
   }
@@ -362,7 +379,7 @@
   /* ---------- revelações ---------- */
   function reveals() {
     const targets = [
-      '.synopsis-head', '.synopsis-lead', '.synopsis-acts', '.synopsis-text', '.solists-head', '.solo-cover', '.cast-heading', '.cast-rail', '.cast-rail-controls',
+      '.synopsis-head', '.synopsis-lead', '.syn-carousel', '.synopsis-text', '.solists-head', '.solo-cover', '.cast-heading', '.cast-rail', '.cast-rail-controls',
       '.personal-content:not(.personal-share)', '.personal-preview', '.personal-share', '.finale-content',
     ];
     const nodes = document.querySelectorAll(targets.join(','));
@@ -372,6 +389,25 @@
       if (e.isIntersecting) { e.target.setAttribute('data-fx-in', ''); io.unobserve(e.target); }
     }), { threshold: .18, rootMargin: '0px 0px -8% 0px' });
     nodes.forEach((n) => io.observe(n));
+  }
+
+  /* brilho em algumas nuvens: pontos de luz dourada nas bordas das nuvens, acendendo devagar */
+  function cloudGlints() {
+    if (RM) return;
+    const spots = {
+      '.sky-passage': [[18, 30, 1], [74, 22, .8], [52, 58, 1.2], [88, 64, .7]],
+      '#sinopse': [[12, 86, .9], [86, 90, 1.1]],
+      '#solistas': [[8, 88, 1], [91, 84, .9], [30, 96, .7]],
+      '.personal-invite': [[14, 90, 1], [70, 94, 1.2]],
+      'main#inicio > footer': [[22, 70, 1], [78, 64, .9]],
+    };
+    for (const sel in spots) {
+      const host = document.querySelector(sel); if (!host) continue;
+      spots[sel].forEach(([x, y, k], i) => {
+        const n = el('span', 'fx-glint', host); n.setAttribute('aria-hidden', 'true');
+        n.style.cssText = `left:${x}%;top:${y}%;--gk:${k};animation-delay:${(-i * 2.3 - x * .05).toFixed(2)}s`;
+      });
+    }
   }
 
   /* animações infinitas das seções fora da tela ficam pausadas */
@@ -417,6 +453,7 @@
     buildFixed();
     buildSeams();
     reveals();
+    cloudGlints();
     pauseOffscreen();
     hookNavigation();
     const remeasure = () => { clearTimeout(measure.t); measure.t = setTimeout(() => { measure(innerWidth !== lastW); wake(); }, 120); };
