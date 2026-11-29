@@ -541,3 +541,18 @@ html.fx .synopsis-lead,html.fx .synopsis-text p,html.fx .synopsis-text p:first-c
     background:url(cloud-bank.webp) center top/100% auto no-repeat,
       linear-gradient(to top,rgba(250,240,222,.9) 0,rgba(250,240,222,0) 45%)!important}
 }
+/* =====================================================================
+   AJUSTES DE ARTE (aprovado em 29/11/2026, 2a rodada)
+   1. Sinopse: titulo sem sombra.
+   2. Jornada: topo da arte sem esmaecimento, para nao cortar o titulo.
+   3. Elenco: fundo mais claro (menos veu azul).
+   4. Elenco: sem os nomes dos personagens.
+   ===================================================================== */
+html.fx .synopsis-head h2{filter:none!important}
+html.fx main #jornada.fold.blend{-webkit-mask-image:none!important;mask-image:none!important}
+html.fx #jornada .desktop-art-wrap{-webkit-mask-image:none!important;mask-image:none!important}
+html.fx #elenco::before{
+  background-image:
+    linear-gradient(rgba(244,248,252,.16),rgba(244,248,252,.06) 50%,rgba(110,152,190,.24) 82%,#eff4f8),
+    url(../img/retratos/ceu-elenco.jpg)!important}
+html.fx .cast-card-name{display:none!important}
