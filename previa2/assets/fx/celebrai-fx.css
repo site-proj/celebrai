@@ -636,12 +636,9 @@ html.fx .fx-credit a:hover{color:#7a4c12;border-bottom-color:#7a4c12}
    arte fica estatica (zera as variaveis da camera) para a rolagem e a volta
    ficarem fluidas, sem re-rasterizar as artes grandes a cada frame. */
 html.fx main > :not(.fold-opening){--fx-s:1!important;--fx-ty:0%!important;--fx-tx:0%!important;--fx-r:0deg!important}
-/* transicao elegante por dobra: fade suave ao entrar na tela. Usa ANIMACAO (nao
-   um estado opacity:0) para a dobra nunca sumir se o observer falhar - por
-   padrao fica visivel, e a animacao so toca quando ela entra na tela. */
-html.fx [data-fx-fold-in]{animation:fx-fold-in 1s ease both}
-@keyframes fx-fold-in{from{opacity:0}to{opacity:1}}
-html.fx-still [data-fx-fold-in]{animation:none}
+/* (fade por dobra removido: causava a secao ficar ~1s invisivel ao rolar rapido,
+   dando a sensacao de "faltando parte". A transicao entre dobras fica por conta
+   das faixas de nuvem nas emendas.) */
 /* fundo base: ceu suave no lugar do azul chapado (#0a4b84 do build), para que
    qualquer juncao entre dobras leia como ceu claro, nunca um retangulo azul duro. */
 html.fx body{background:linear-gradient(180deg,#dbe8f6 0%,#bcd6f0 45%,#9cc0e4 100%)!important}
