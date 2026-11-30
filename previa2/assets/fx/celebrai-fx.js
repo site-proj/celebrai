@@ -408,11 +408,15 @@
   function cloudGlints() {
     if (RM) return;
     const spots = {
-      '.sky-passage': [[18, 30, 1], [74, 22, .8], [52, 58, 1.2], [88, 64, .7]],
-      '#sinopse': [[12, 86, .9], [86, 90, 1.1]],
-      '#solistas': [[8, 88, 1], [91, 84, .9], [30, 96, .7]],
-      '.personal-invite': [[14, 90, 1], [70, 94, 1.2]],
-      'main#inicio > footer': [[22, 70, 1], [78, 64, .9]],
+      '.sky-passage': [[18, 30, 1], [74, 22, .8], [52, 58, 1.2], [88, 64, .7], [38, 82, .9], [64, 40, 1]],
+      '#convite': [[10, 28, .9], [88, 34, 1], [20, 72, .8], [78, 80, 1.1], [50, 16, .7]],
+      '#sinopse': [[12, 86, .9], [86, 90, 1.1], [28, 18, .8], [72, 14, 1], [50, 62, .7]],
+      '#solistas': [[8, 88, 1], [91, 84, .9], [30, 96, .7], [18, 28, .9], [82, 24, 1.1]],
+      '#elenco': [[10, 22, .9], [88, 28, 1], [16, 82, .8], [80, 86, 1]],
+      '#frentes': [[12, 26, .9], [86, 32, 1], [22, 76, .8], [70, 86, 1]],
+      '.personal-invite': [[14, 90, 1], [70, 94, 1.2], [24, 22, .8], [82, 18, 1]],
+      '#local': [[14, 28, .9], [84, 34, 1], [20, 78, .8], [72, 88, 1]],
+      'main#inicio > footer': [[22, 70, 1], [78, 64, .9], [40, 28, .8], [62, 22, 1]],
     };
     for (const sel in spots) {
       const host = document.querySelector(sel); if (!host) continue;
@@ -533,11 +537,9 @@
       return n;
     });
     const place = () => {
-      hot.style.visibility = 'hidden'; // tira o botao "Como chegar" da arte (o clique do mapa)
-      cd.style.top = hot.offsetTop + 'px';
-      cd.style.left = hot.offsetLeft + 'px';
-      cd.style.width = hot.offsetWidth + 'px';
-      cd.style.height = hot.offsetHeight + 'px';
+      // flutua nas nuvens logo abaixo dos botoes, sem cobrir o "Como chegar"
+      cd.style.left = (hot.offsetLeft + hot.offsetWidth / 2) + 'px';
+      cd.style.top = (hot.offsetTop + hot.offsetHeight + Math.round(hot.offsetHeight * 0.55)) + 'px';
     };
     const upd = () => {
       const ms = Math.max(0, target - Date.now());
