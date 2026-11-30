@@ -537,9 +537,12 @@
       return n;
     });
     const place = () => {
-      // flutua nas nuvens logo abaixo dos botoes, sem cobrir o "Como chegar"
-      cd.style.left = (hot.offsetLeft + hot.offsetWidth / 2) + 'px';
-      cd.style.top = (hot.offsetTop + hot.offsetHeight + Math.round(hot.offsetHeight * 0.55)) + 'px';
+      // ocupa o lugar do botao "Como chegar" (mesmo tamanho), mostrando a contagem
+      hot.style.visibility = 'hidden'; // tira o "Como chegar" (o Local tem "Abrir no mapa")
+      cd.style.top = hot.offsetTop + 'px';
+      cd.style.left = hot.offsetLeft + 'px';
+      cd.style.width = hot.offsetWidth + 'px';
+      cd.style.height = hot.offsetHeight + 'px';
     };
     const upd = () => {
       const ms = Math.max(0, target - Date.now());
