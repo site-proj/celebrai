@@ -1,9 +1,12 @@
 /* =====================================================================
    CELEBRAI 2026 — Camada de ambientação celestial (celebrai-fx.js)
-   Nuvens nas passagens entre dobras, lens flare, poeira dourada,
-   câmera guiada pelo scroll e "viagem pelas nuvens" no menu.
-   Sem dependências. Funciona na versão pronta (site/) e no projeto
-   editável (public/assets/fx/). Respeita prefers-reduced-motion.
+   Passagens de nuvem entre as seções guiadas pela rolagem, lens flare,
+   poeira dourada, câmera por dobra e "viagem pelas nuvens" no menu.
+   Sem dependências. Respeita prefers-reduced-motion.
+
+   Passagem = trecho de rolagem em que a seção atual some sob as nuvens e a
+   próxima aparece. O progresso depende só da posição da rolagem: para quando
+   a pessoa para e volta ao rolar para cima.
    ===================================================================== */
 (() => {
   'use strict';
@@ -15,15 +18,36 @@
   if (RM) root.classList.add('fx-still');
 
   const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
-  const bell = (x, w) => Math.exp(-(x / w) * (x / w));
-  const ease = (t) => t * t * (3 - 2 * t);
-  const PROT_NEAR = 120, PROT_FADE = 140;           // px: proteção dos botões contra o véu das nuvens
+  const smooth = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
   const el = (tag, cls, parent) => { const n = document.createElement(tag); if (cls) n.className = cls; if (parent) parent.appendChild(n); return n; };
   const img = (file, cls, parent) => { const n = el('img', cls, parent); n.src = BASE + file; n.alt = ''; n.decoding = 'async'; n.draggable = false; return n; };
 
-  let vw = innerWidth, vh = innerHeight, mobile = vw <= 700;
-  let sections = [], seams = [], hots = [], world, fixed, flare, dust, travelLayer;
-  let mouseX = .5, mouseY = .3, scrollY0 = scrollY, velocity = 0, intensity = 0, traveling = false;
+  /* ---------- as passagens: chave = id da seção atual ---------- */
+  // k = variação; cover = quanto encobre no ápice; veil = véu de tela inteira; tint = cor do véu e do brilho
+  const PASS = {
+    abertura:     { k: 'travessia', cover: 1,   veil: .9,  tint: 'gold'  }, // Abertura → Convite
+    convite:      { k: 'cortina',   cover: .95, veil: .8,  tint: 'sky'   }, // Convite → Sinopse
+    sinopse:      { k: 'subida',    cover: .95, veil: .82, tint: 'sky', shift: .12, out: .68 }, // Sinopse → A jornada
+    jornada:      { k: 'clarao',    cover: .85, veil: .72, tint: 'gold'  }, // A jornada → Solistas
+    solistas:     { k: 'nevoa',     cover: .6,  veil: .42, tint: 'sky'   }, // Solistas → Elenco
+    elenco:       { k: 'vento',     cover: .9,  veil: .78, tint: 'sky'   }, // Elenco → Ministérios
+    frentes:      { k: 'densa',     cover: 1,   veil: .92, tint: 'white' }, // Ministérios → Envie o convite
+    compartilhar: { k: 'descida',   cover: .9,  veil: .8,  tint: 'sky', shift: .2, out: .64 }, // Envie o convite → Onde a eternidade começa
+    local:        { k: 'final',     cover: .92, veil: .82, tint: 'gold'  }, // Onde a eternidade começa → Encerramento
+  };
+  // lens flare: posição da luz em cada arte (fração da largura e da altura da seção); s = força
+  const FLARE = {
+    abertura: { x: .5, y: .2, mx: .5, my: .16, s: .75 },
+    jornada:  { x: .5, y: .42, mx: .5, my: .2, s: .7 },
+    solistas: { x: .5, y: .3, mx: .5, my: .26, s: .55 },
+    local:    { x: .63, y: .32, mx: .5, my: .5, s: .85 },
+  };
+  const HOT = '.hot, .personal-actions, #personalName, .solo-cover, .cast-rail-controls, .finale-content .action';
+
+  let vw = innerWidth, vh = innerHeight, mobile = vw <= 700, tablet = vw > 700 && vw < 1100;
+  let sections = [], seams = [], hots = [], slots = [], fixed, flare, dust, veil, travelLayer;
+  let mouseX = .5, mouseY = .3, scrollY0 = scrollY, velocity = 0, intensity = 0, traveling = false, travelTarget = null;
+  let lastW = vw, maxY = 0;
 
   /* ---------- montagem ---------- */
   function whenReady(fn) {
@@ -34,17 +58,48 @@
   }
 
   function buildFixed() {
+    veil = el('div', 'fx-veil', document.body);
+    veil.setAttribute('aria-hidden', 'true');
+    const pass = el('div', 'fx-pass', document.body);
+    pass.setAttribute('aria-hidden', 'true');
+    // 3 conjuntos de nuvens reaproveitados pelas passagens próximas (antes: 6 imagens em cada uma das 9 passagens)
+    for (let i = 0; i < 3; i++) {
+      const s = el('div', 'fx-slot', pass);
+      s.L = {
+        glow: el('div', 'ps-glow', s),
+        back: img('cloud-bank-2.webp', 'ps-back', s),
+        left: img('cloud-bank-l.webp', 'ps-side', s),
+        right: img('cloud-bank-r.webp', 'ps-side', s),
+        wisp: img('cloud-wisp.webp', 'ps-wisp', s),
+        front: img('cloud-bank.webp', 'ps-front', s),
+      };
+      s.cache = {};
+      slots.push(s);
+    }
+
     fixed = el('div', 'fx-fixed', document.body);
     fixed.setAttribute('aria-hidden', 'true');
-    el('div', 'fx-rays', fixed);
+    // raios desenhados uma vez numa imagem com transparência própria (antes: gradiente cônico + máscara recalculados na tela inteira)
+    const rc = document.createElement('canvas'); rc.width = rc.height = 768;
+    const g = rc.getContext('2d');
+    for (let a = 0; a < 360; a += 13) {
+      g.beginPath(); g.moveTo(384, 384);
+      g.arc(384, 384, 384, (a + 5) * Math.PI / 180, (a + 6.5) * Math.PI / 180); g.closePath();
+      g.fillStyle = 'rgba(255,244,214,.55)'; g.fill();
+    }
+    g.globalCompositeOperation = 'destination-in';
+    const m = g.createRadialGradient(384, 384, 0, 384, 384, 384);
+    m.addColorStop(0, 'rgba(0,0,0,0)'); m.addColorStop(.12, 'rgba(0,0,0,0)'); m.addColorStop(.44, '#000'); m.addColorStop(.96, 'rgba(0,0,0,.35)'); m.addColorStop(1, 'rgba(0,0,0,0)');
+    g.fillStyle = m; g.fillRect(0, 0, 768, 768);
+    const rays = el('img', 'fx-rays', fixed); rays.alt = ''; rays.src = rc.toDataURL('image/png');
     el('div', 'fx-wash', fixed);
     dust = el('canvas', 'fx-dust', fixed);
     flare = el('div', 'fx-flare', fixed);
     const parts = [
-      ['flare-core.webp', 'fl-core', 0], ['flare-streak.webp', 'fl-streak', 0],
-      ['flare-orb.webp', 'fl-g fl-a', .32], ['flare-hex.webp', 'fl-g fl-b', .62],
-      ['flare-ring.webp', 'fl-g fl-c', .95], ['flare-hex.webp', 'fl-g fl-d', 1.28],
-      ['flare-orb.webp', 'fl-g fl-e', 1.62],
+      ['flare-core-a.webp', 'fl-core', 0], ['flare-streak-a.webp', 'fl-streak', 0],
+      ['flare-orb-a.webp', 'fl-g fl-a', .32], ['flare-hex-a.webp', 'fl-g fl-b', .62],
+      ['flare-ring-a.webp', 'fl-g fl-c', .95], ['flare-hex-a.webp', 'fl-g fl-d', 1.28],
+      ['flare-orb-a.webp', 'fl-g fl-e', 1.62],
     ];
     flare.parts = parts.map(([file, cls, k]) => { const n = img(file, cls, flare); n.k = k; return n; });
     flare.core = flare.parts[0];
@@ -57,82 +112,75 @@
     img('cloud-bank-l.webp', 'tv-c tv-bl', travelLayer);
     img('cloud-bank-r.webp', 'tv-c tv-br', travelLayer);
     img('cloud-wisp.webp', 'tv-c tv-t', travelLayer);
-    img('flare-core.webp', 'tv-sun', travelLayer);
+    img('flare-core-a.webp', 'tv-sun', travelLayer);
   }
 
-  function buildWorld() {
-    world = el('div', 'fx-world', document.body);
-    world.setAttribute('aria-hidden', 'true');
+  function buildSeams() {
     sections = [...document.querySelectorAll('main#inicio > section, main#inicio > footer')];
-    sections.forEach((s, i) => { s.classList.add('fx-cam'); s.dataset.fxDir = i % 2 ? '-1' : '1'; });
+    sections.forEach((s, i) => { s.classList.add('fx-cam'); s.dataset.fxDir = i % 2 ? '-1' : '1'; s.cam = {}; });
     seams = sections.slice(1).map((s, i) => {
-      const seam = el('div', 'fx-seam', world);
-      seam.dataset.after = sections[i].id || 'secao';
-      const flip = i % 2 === 1;
-      seam.layers = {
-        glow: el('div', 'sm-glow', seam),
-        back: img(i % 3 === 1 ? 'cloud-bank-2.webp' : 'cloud-bank.webp', 'sm-back' + (flip ? ' flip' : ''), seam),
-        left: img('cloud-bank-l.webp', 'sm-side sm-left', seam),
-        right: img('cloud-bank-r.webp', 'sm-side sm-right', seam),
-        wisp: img('cloud-wisp.webp', 'sm-wisp' + (flip ? '' : ' flip'), seam),
-        front: img(i % 2 ? 'cloud-bank.webp' : 'cloud-bank-2.webp', 'sm-front', seam),
-      };
-      seam.section = s;
-      // Ministérios → Envie o convite: o branco da arte encontra o céu; a nuvem de fundo fica mais densa
-      seam.boost = sections[i].id === 'frentes' ? 1.3 : 1;
-      return seam;
+      const id = sections[i].id || 'secao';
+      const prev = s.previousElementSibling, gap = prev && prev.classList.contains('sky-passage') ? prev : null;
+      return { section: s, from: id, cfg: PASS[id] || PASS.solistas, flip: i % 2 === 1, gap };
     });
-    measure();
+    measure(true);
   }
 
-  function measure() {
-    vw = innerWidth; vh = innerHeight; mobile = vw <= 700;
-    // altura pelo fim do <main>: usar scrollHeight incluiria a própria camada e o
-    // deslocamento das revelações, e a página ganhava uma faixa vazia no fim
-    const main = document.querySelector('main#inicio');
-    const docH = main.getBoundingClientRect().bottom + scrollY;
-    world.style.height = docH + 'px';
+  function measure(widthChanged) {
+    vw = innerWidth; mobile = vw <= 700; tablet = vw > 700 && vw < 1100;
+    // no celular a altura muda quando a barra do navegador aparece ou some: a referência só muda com a largura
+    if (widthChanged || !mobile) vh = innerHeight;
     seams.forEach((seam) => {
       const r = seam.section.getBoundingClientRect();
       const ov = parseFloat(getComputedStyle(seam.section).marginTop) || 0; // dobras sobrepostas usam margem negativa
       seam.y = r.top + scrollY - ov / 2;
-      seam.style.top = seam.y + 'px';
+      // passagem com espaço próprio: o centro da passagem é o centro desse trecho de céu
+      if (seam.gap) { const g = seam.gap.getBoundingClientRect(); seam.y = g.top + scrollY + g.height / 2; seam.spanFix = g.height * .8; }
     });
     sections.forEach((s) => { const r = s.getBoundingClientRect(); s.top = r.top + scrollY; s.h = r.height; });
-    /* botões pintados na arte (Abrir convite, Salvar na agenda, Como chegar, Abrir no mapa).
-       As frações são medidas dentro da caixa da arte, então não dependem da câmera. */
-    hots = [];
+    // a passagem nunca é mais longa que as seções vizinhas: entre duas passagens o conteúdo fica totalmente legível
+    seams.forEach((seam, i) => { seam.minH = Math.min(sections[i].h, sections[i + 1].h); });
     sections.forEach((s) => {
       const box = s.firstElementChild, list = s.querySelectorAll('.hot');
       s.hotY = null;
       if (!box || !list.length) return;
       const br = box.getBoundingClientRect();
       let sum = 0;
-      list.forEach((n) => {
-        const r = n.getBoundingClientRect();
-        const a = (r.top - br.top) / br.height, b = (r.bottom - br.top) / br.height;
-        hots.push({ top: s.top + a * s.h, bottom: s.top + b * s.h });
-        sum += (a + b) / 2;
-      });
+      list.forEach((n) => { const r = n.getBoundingClientRect(); sum += ((r.top + r.bottom) / 2 - br.top) / br.height; });
       s.hotY = sum / list.length;
       // a câmera dá zoom a partir dos botões, para que eles não saiam da dobra
       if (!s.classList.contains('fold-opening')) box.style.transformOrigin = `50% ${(s.hotY * 100).toFixed(2)}%`;
     });
-    const dpr = Math.min(devicePixelRatio || 1, 1.5);
-    dust.width = vw * dpr; dust.height = vh * dpr; dust.dpr = dpr;
-    seedDust();
+    hots = [...document.querySelectorAll(HOT)].map((n) => { const r = n.getBoundingClientRect(); return { top: r.top + scrollY, bottom: r.bottom + scrollY }; }).filter((h) => h.bottom > h.top);
+    if (widthChanged || !dust.width) {
+      const dpr = Math.min(devicePixelRatio || 1, 1.5) * .5; // meia resolução: a poeira é desfocada de propósito
+      dust.width = Math.round(vw * dpr); dust.height = Math.round(Math.max(vh, innerHeight) * dpr); dust.dpr = dpr;
+      if (!motes.length || widthChanged) seedDust();
+    }
+    lastW = vw;
+    maxY = document.documentElement.scrollHeight - innerHeight;
     frame(performance.now(), true);
   }
 
-  /* ---------- poeira dourada ---------- */
-  let motes = [];
+  /* ---------- poeira dourada (sprite pronto em vez de gradiente por partícula) ---------- */
+  let motes = [], sprite = null;
   function seedDust() {
-    const n = RM ? 0 : mobile ? 22 : 48;
+    const n = RM ? 0 : mobile ? 14 : 30;
     motes = Array.from({ length: n }, () => ({
       x: Math.random(), y: Math.random(), z: .3 + Math.random() * .9,
-      r: .6 + Math.random() * 2.2, vx: (Math.random() - .5) * .006, vy: -.004 - Math.random() * .01,
-      ph: Math.random() * 6.28, sp: .6 + Math.random() * 1.6,
+      r: .5 + Math.random() * 1.3, vx: (Math.random() - .5) * .004, vy: -.002 - Math.random() * .005,
+      ph: Math.random() * 6.28, sp: .35 + Math.random() * .9, rot: Math.random() * .6 - .3,
     }));
+    // cintilação de quatro pontas (estrela de luz), no lugar das bolinhas
+    sprite = document.createElement('canvas'); sprite.width = sprite.height = 64;
+    const c = sprite.getContext('2d');
+    const g = c.createRadialGradient(32, 32, 0, 32, 32, 12);
+    g.addColorStop(0, 'rgba(255,255,250,1)'); g.addColorStop(.35, 'rgba(255,240,200,.55)'); g.addColorStop(1, 'rgba(255,225,160,0)');
+    c.fillStyle = g; c.fillRect(0, 0, 64, 64);
+    const ray = (w, h) => { const lg = c.createLinearGradient(32 - w, 0, 32 + w, 0); lg.addColorStop(0, 'rgba(255,236,190,0)'); lg.addColorStop(.5, 'rgba(255,252,240,.95)'); lg.addColorStop(1, 'rgba(255,236,190,0)'); c.fillStyle = lg; c.beginPath(); c.ellipse(32, 32, w, h, 0, 0, 6.29); c.fill(); };
+    ray(31, 1.3); c.save(); c.translate(32, 32); c.rotate(Math.PI / 2); c.translate(-32, -32); ray(31, 1.3); c.restore();
+    c.save(); c.translate(32, 32); c.rotate(Math.PI / 4); c.translate(-32, -32); ray(14, .8); c.rotate(0); c.restore();
+    c.save(); c.translate(32, 32); c.rotate(-Math.PI / 4); c.translate(-32, -32); ray(14, .8); c.restore();
   }
   function drawDust(t, dt) {
     const c = dust.getContext('2d'), d = dust.dpr, W = dust.width, H = dust.height;
@@ -142,132 +190,196 @@
       m.x += m.vx * dt * m.z; m.y += (m.vy * m.z - velocity * .00009 * m.z) * dt;
       if (m.y < -.05) { m.y = 1.05; m.x = Math.random(); } if (m.y > 1.05) m.y = -.05;
       if (m.x < -.05) m.x = 1.05; if (m.x > 1.05) m.x = -.05;
-      const tw = .45 + .55 * Math.sin(t * .001 * m.sp + m.ph);
-      const R = m.r * d * (1 + m.z) * (1 + intensity * .6);
-      const x = m.x * W, y = m.y * H;
-      const g = c.createRadialGradient(x, y, 0, x, y, R * 4);
-      const a = (.25 + .55 * tw) * (.55 + intensity * .45);
-      g.addColorStop(0, `rgba(255,248,222,${a})`);
-      g.addColorStop(.25, `rgba(255,222,150,${a * .45})`);
-      g.addColorStop(1, 'rgba(255,210,120,0)');
-      c.fillStyle = g; c.fillRect(x - R * 4, y - R * 4, R * 8, R * 8);
+      const tw = Math.pow(Math.max(0, Math.sin(t * .001 * m.sp + m.ph)), 3); // acende e apaga, como um brilho
+      const R = m.r * d * (1 + m.z) * (.55 + .7 * tw) * (1 + intensity * .4) * 6;
+      c.globalAlpha = Math.min(1, (.12 + .88 * tw) * (.6 + intensity * .4));
+      c.drawImage(sprite, m.x * W - R, m.y * H - R, R * 2, R * 2);
+    }
+    c.globalAlpha = 1;
+  }
+
+  /* ---------- escrita só quando o valor muda ---------- */
+  const put = (n, cache, key, prop, v) => { if (cache[key] !== v) { cache[key] = v; n.style[prop] = v; } };
+  const tr = (x, y, s) => `translate(calc(-50% + ${x.toFixed(2)}vw), calc(-50% + ${y.toFixed(2)}vh)) scale(${s.toFixed(3)})`;
+
+  /* posição das nuvens de cada variação, em coordenadas da tela.
+     a = chegada (0→1), r = saída (0→1), c = cobertura (0→1→0) */
+  function place(s, cfg, a, r, c, flip) {
+    const L = s.L, C = s.cache, k = cfg.k, n = 1 - a, f = flip ? -1 : 1;
+    const o = { back: 0, left: 0, right: 0, wisp: 0, front: 0, glow: 0 };
+    const p = { back: [0, 0, 1], left: [-40, 0, 1], right: [40, 0, 1], wisp: [0, 0, 1], front: [0, 0, 1], glow: [0, 0, 1] };
+    if (k === 'subida' || k === 'densa' || k === 'descida') {
+      const dir = k === 'descida' ? -1 : 1, D = k === 'densa' ? 1.15 : 1;
+      p.front = [8 * f, dir * (72 * n - 72 * r), 1.25]; o.front = Math.min(1, c * 1.5) * D;
+      p.back = [-6 * f, dir * (46 * n - 46 * r), 1.1]; o.back = Math.min(1, c * 1.2) * D;
+      p.left = [-(34 + 14 * n + 14 * r), dir * (30 * n - 38 * r), 1.05]; p.right = [34 + 14 * n + 14 * r, dir * (36 * n - 30 * r), 1.05];
+      o.left = o.right = c * .9;
+      p.wisp = [0, dir * (95 * n - 95 * r), 1.2]; o.wisp = c * .65;
+      o.glow = c * (k === 'densa' ? .8 : .45);
+    } else if (k === 'cortina' || k === 'final') {
+      const side = 20 + 58 * n + 58 * r;
+      p.left = [-side, 4 * n - 4 * r, 1.15]; p.right = [side, -4 * n + 4 * r, 1.15]; o.left = o.right = Math.min(1, c * 1.4);
+      p.back = [0, 10 * n - 10 * r, 1.05 + .2 * r]; o.back = c * .8;
+      p.front = [0, 26 * n - 26 * r, 1.1]; o.front = c * .5;
+      p.wisp = [-30 * n * f + 30 * r * f, 0, 1.1]; o.wisp = c * .5;
+      o.glow = c * (k === 'final' ? .95 : .4); p.glow = [0, 0, .8 + .5 * c];
+    } else if (k === 'vento') {
+      p.front = [f * (90 * n - 90 * r), 6, 1.2]; o.front = Math.min(1, c * 1.4);
+      p.back = [f * (64 * n - 64 * r), -8, 1.08]; o.back = c * .9;
+      p.wisp = [f * (120 * n - 120 * r), -18, 1.15]; o.wisp = c * .7;
+      p.left = [-38 + f * (30 * n - 30 * r), 14, 1]; p.right = [38 + f * (30 * n - 30 * r), -12, 1]; o.left = o.right = c * .7;
+      o.glow = c * .35;
+    } else if (k === 'travessia') {
+      p.front = [0, 12 * n - 18 * r, .8 + 1.5 * a + 1.4 * r]; o.front = Math.min(1, c * 1.3);
+      p.back = [0, 6 * n - 10 * r, 1 + .5 * a + .9 * r]; o.back = c * .95;
+      const side = 12 + 30 * n + 34 * r;
+      p.left = [-side, 8, 1 + .4 * r]; p.right = [side, -6, 1 + .4 * r]; o.left = o.right = c * .9;
+      p.wisp = [0, 30 * n - 40 * r, 1.2 + r]; o.wisp = c * .6;
+      o.glow = c * .9; p.glow = [0, 0, .7 + .6 * c];
+    } else if (k === 'clarao') {
+      o.glow = c; p.glow = [0, 0, .5 + .9 * a];
+      p.wisp = [0, 70 * n - 70 * r, 1.2]; o.wisp = c * .75;
+      p.back = [0, 30 * n - 30 * r, 1.05]; o.back = c * .55;
+      p.left = [-(36 + 20 * n + 20 * r), 10, 1]; p.right = [36 + 20 * n + 20 * r, -10, 1]; o.left = o.right = c * .6;
+      p.front = [0, 40 * n - 40 * r, 1.1]; o.front = c * .35;
+    } else { // névoa: as duas seções já dividem o mesmo céu, a passagem é leve
+      p.back = [0, 22 * n - 22 * r, 1.05]; o.back = c * .6;
+      p.wisp = [f * (20 * n - 20 * r), 0, 1.15]; o.wisp = c * .6;
+      p.left = [-40, 8, 1]; p.right = [40, -8, 1]; o.left = o.right = c * .5;
+      o.glow = c * .25;
+    }
+    for (const key in L) {
+      const [x, y, sc] = p[key];
+      put(L[key], C, key + 't', 'transform', tr(x, y, sc));
+      put(L[key], C, key + 'o', 'opacity', clamp(o[key], 0, 1).toFixed(3));
     }
   }
 
   /* ---------- quadro a quadro ---------- */
-  let last = performance.now();
+  let last = performance.now(), lastSy = -1, idleSince = performance.now(), running = false;
   function frame(now, force) {
     const dt = Math.min(64, now - last); last = now;
     const sy = scrollY;
-    velocity = velocity * .85 + (sy - scrollY0) * .15 * (16 / Math.max(dt, 1)); scrollY0 = sy;
-    const center = sy + vh * .5;
+    const inst = (sy - scrollY0) * (16 / Math.max(dt, 1)); scrollY0 = sy;
+    velocity += (inst - velocity) * (1 - Math.exp(-dt / 90)); // suavização por tempo: igual em 60 Hz e 120 Hz
+    const moved = sy !== lastSy; lastSy = sy;
+    if (moved) idleSince = now;
 
-    /* passagens de nuvem */
-    let I = 0, P = 0;
-    for (const seam of seams) {
-      const q = (seam.y - center) / vh; // >0 abaixo do centro, <0 acima
-      const on = Math.abs(q) < 1.5;
-      if (seam.on !== on || force) { seam.on = on; seam.style.visibility = on ? 'visible' : 'hidden'; }
-      if (!on) continue;
-      const L = seam.layers;
-      const pass = bell(q, mobile ? .16 : .2);         // ápice da travessia (mais curta no celular)
-      const near = bell(q, mobile ? .3 : .4);
-      I = Math.max(I, pass);
-      /* proteção dos botões: se a emenda (ou a nuvem que se desloca com ela)
-         passa a menos de ~120 px de um botão visível, as camadas recuam */
-      const ys = sy, seamY = seam.y - ys;
-      const marks = [seamY, seamY - q * .7 * vh, seamY - q * .46 * vh];
-      let prot = 0;
-      for (const h of hots) {
-        const top = h.top - ys, bottom = h.bottom - ys;
-        if (bottom < -40 || top > vh + 40) continue;
-        for (const m of marks) {
-          const d = m < top ? top - m : m > bottom ? m - bottom : 0;
-          prot = Math.max(prot, 1 - ease(clamp((d - PROT_NEAR) / PROT_FADE, 0, 1)));
+    if (moved || force) {
+      /* passagens */
+      const base = vh * (mobile ? .55 : tablet ? .62 : .7);
+      const active = [];
+      for (const seam of seams) {
+        const span = seam.spanFix || Math.max(180, Math.min(base, seam.minH * .42));
+        // shift: a passagem acontece um pouco antes (a nuvem sai antes de o título da próxima seção chegar)
+        const sY = seam.y - (seam.cfg.shift || 0) * vh;
+        let q = (sY - sy - vh * .5) / span;
+        // última passagem: a página acaba antes do fim da passagem, então ela é comprimida até o fim da rolagem
+        const start = sY - vh * .5 - span;
+        if (start + 2 * span > maxY && sy > start) q = 1 - 2 * clamp((sy - start) / Math.max(1, maxY - start), 0, 1);
+        if (Math.abs(q) < 1.05) active.push({ seam, q });
+      }
+      let veilOp = 0, veilTint = 'sky', I = 0;
+      slots.forEach((s, i) => {
+        const it = active[i];
+        if (!it) { if (s.on) { s.on = false; s.classList.remove('on'); } return; }
+        if (!s.on) { s.on = true; s.classList.add('on'); }
+        const { seam, q } = it, cfg = seam.cfg;
+        if (s.kind !== cfg.k) { // troca as imagens do conjunto conforme a variação
+          s.kind = cfg.k;
+          s.L.back.src = BASE + (cfg.k === 'densa' || cfg.k === 'subida' ? 'cloud-bank-2.webp' : 'cloud-bank.webp');
+          s.L.front.src = BASE + (cfg.k === 'densa' ? 'cloud-bank-2.webp' : 'cloud-bank.webp');
+          s.L.glow.className = 'ps-glow ' + cfg.tint;
+        }
+        const u = clamp((1 - q) / 2, 0, 1);
+        const a = smooth(0, .5, u), r = smooth(.5, 1, u);
+        const out = cfg.out || .84;
+        let c = smooth(.16, .46, u) * (1 - smooth(Math.min(.54, out - .16), out, u));
+        /* botões e campos visíveis perto do meio da tela: a passagem encobre menos */
+        let prot = 0;
+        if (!seam.gap) for (const h of hots) {
+          const top = h.top - sy, bottom = h.bottom - sy;
+          if (bottom < vh * .08 || top > vh * .92) continue;
+          const inBand = Math.min(bottom, vh * .92) - Math.max(top, vh * .08);
+          prot = Math.max(prot, smooth(0, 40, inBand));
+        }
+        c *= cfg.cover * (1 - .5 * prot);
+        if (RM) { c *= .35; place(s, cfg, .5, 0, c, seam.flip); }
+        else place(s, cfg, a, r, c, seam.flip);
+        const v = c * cfg.veil * (RM ? .5 : 1);
+        if (v > veilOp) { veilOp = v; veilTint = cfg.tint; }
+        I = Math.max(I, c);
+      });
+      put(veil, veil.cache || (veil.cache = {}), 'o', 'opacity', veilOp.toFixed(3));
+      if (veil.tint !== veilTint) { veil.tint = veilTint; veil.className = 'fx-veil ' + veilTint; }
+      intensity = traveling ? 1 : I;
+      fixed.style.setProperty('--fx-i', intensity.toFixed(3));
+      fixed.classList.toggle('fx-calm', intensity < .02);
+
+      /* câmera por dobra: nas artes, direto no transform da caixa (sem variáveis CSS na seção inteira) */
+      if (!RM) for (const s of sections) {
+        const p = clamp((sy + vh * .5 - (s.top + s.h / 2)) / ((vh + s.h) / 2), -1.2, 1.2);
+        if (Math.abs(p) > 1.15 && s.fxIdle && !force) continue;
+        s.fxIdle = Math.abs(p) > 1.15;
+        const a = Math.abs(p), dir = +s.dataset.fxDir;
+        let sc, ty, tx, rr;
+        if (s.classList.contains('fold-opening')) { const o = clamp(p, 0, 1); sc = 1; ty = -o * 4; tx = 0; rr = 0; } // sem zoom na rolagem: a arte mantém a proporção
+        else if (s.tagName === 'FOOTER') { sc = 1 + clamp(-p, 0, 1) * .12; ty = p * 4; tx = 0; rr = 0; }
+        else if (s.hotY != null) { sc = 1 + a * .12; ty = 0; tx = p * 1.2 * dir; rr = p * .3 * dir; }
+        else { sc = 1 + a * .15; ty = p * 6; tx = p * 1.2 * dir; rr = p * .38 * dir; }
+        if (s.classList.contains('fold')) {
+          const box = s.firstElementChild;
+          put(box, s.cam, 's', 'scale', sc.toFixed(4));
+          put(box, s.cam, 't', 'translate', `${tx.toFixed(2)}% ${ty.toFixed(2)}%`);
+          put(box, s.cam, 'r', 'rotate', `${rr.toFixed(2)}deg`);
+        } else {
+          // seções em HTML: o céu é um ::before, que só recebe variáveis
+          const key = `${sc.toFixed(3)}|${ty.toFixed(2)}|${tx.toFixed(2)}|${rr.toFixed(2)}`;
+          if (s.cam.k !== key) {
+            s.cam.k = key;
+            s.style.setProperty('--fx-s', sc.toFixed(3)); s.style.setProperty('--fx-ty', ty.toFixed(2) + '%');
+            s.style.setProperty('--fx-tx', tx.toFixed(2) + '%'); s.style.setProperty('--fx-r', rr.toFixed(2) + 'deg');
+          }
         }
       }
-      P = Math.max(P, prot);
-      const keep = (k) => 1 - prot * k;
-      if (RM) {
-        L.back.style.opacity = (.55 * keep(.8)).toFixed(3); L.left.style.opacity = L.right.style.opacity = (.5 * keep(.7)).toFixed(3);
-        L.front.style.opacity = 0; L.wisp.style.opacity = (.35 * keep(.95)).toFixed(3); L.glow.style.opacity = (.4 * keep(.95)).toFixed(3);
-        continue;
-      }
-      const out = clamp(-q, 0, 1.5);                   // já atravessou: nuvens se abrem
-      const inn = clamp(q, 0, 1.5);                    // ainda vai atravessar
-      const spread = ease(clamp(Math.abs(q) / .9, 0, 1));
-      L.back.style.transform = `translate(-50%,calc(-50% + ${q * 14}vh)) scale(${(1 + out * .35) * (seam.boost > 1 ? 1.15 : 1)})`;
-      L.back.style.opacity = Math.min(1, near * .85 * seam.boost * keep(.75)).toFixed(3);
-      L.left.style.transform = `translate(${-spread * (mobile ? 42 : 26)}vw, calc(-55% + ${-q * 22}vh)) scale(${1 + out * .5})`;
-      L.right.style.transform = `translate(${spread * (mobile ? 42 : 26)}vw, calc(-45% + ${-q * 30}vh)) scale(${1 + out * .55})`;
-      L.left.style.opacity = L.right.style.opacity = (bell(q, .6) * .9 * keep(.7)).toFixed(3);
-      L.wisp.style.transform = `translate(-50%, calc(-50% + ${-q * 46}vh)) scale(${1.1 + out * .8})`;
-      L.wisp.style.opacity = (bell(q + .05, mobile ? .24 : .32) * .7 * keep(.95)).toFixed(3);
-      const fz = 1 + out * 2.4 + inn * .2;
-      L.front.style.transform = `translate(-50%, calc(-50% + ${-q * 70}vh)) scale(${fz})`;
-      L.front.style.opacity = (pass * (mobile ? .45 : .68) * keep(.95)).toFixed(3);
-      L.glow.style.opacity = (bell(q, mobile ? .22 : .3) * .6 * keep(.95)).toFixed(3);
-      L.glow.style.transform = `translate(-50%,-50%) scale(${1 + pass * .35})`;
-    }
-    if (!traveling) I *= (mobile ? .5 : 1) * (1 - P * .8);
-    else I = 1;
-    intensity = intensity * .8 + I * .2;
-    fixed.style.setProperty('--fx-i', intensity.toFixed(3));
-
-    /* câmera por dobra */
-    if (!RM) for (const s of sections) {
-      const p = clamp((center - (s.top + s.h / 2)) / ((vh + s.h) / 2), -1.2, 1.2); // <0 entrando, >0 saindo
-      if (Math.abs(p) > 1.15 && s.fxIdle && !force) continue;
-      s.fxIdle = Math.abs(p) > 1.15;
-      const a = Math.abs(p), dir = +s.dataset.fxDir;
-      let sc, ty, tx, r;
-      if (s.classList.contains('fold-opening')) {
-        const o = clamp(p, 0, 1);                       // a câmera mergulha pelos portões
-        sc = 1 + o * .4; ty = -o * 9; tx = 0; r = 0;
-      } else if (s.tagName === 'FOOTER') {
-        sc = 1 + clamp(-p, 0, 1) * .12; ty = p * 4; tx = 0; r = 0;
-      } else if (s.hotY != null) {
-        // dobra com botões: sem deslocamento vertical, só zoom ancorado nos botões
-        sc = 1 + a * .12; ty = 0; tx = p * 1.2 * dir; r = p * .3 * dir;
-      } else {
-        sc = 1 + a * .15; ty = p * 6; tx = p * 1.2 * dir; r = p * .38 * dir;
-      }
-      s.style.setProperty('--fx-s', sc.toFixed(4));
-      s.style.setProperty('--fx-ty', ty.toFixed(3) + '%');
-      s.style.setProperty('--fx-tx', tx.toFixed(3) + '%');
-      s.style.setProperty('--fx-r', r.toFixed(3) + 'deg');
-      s.style.setProperty('--fx-p', p.toFixed(3));
     }
 
-    /* lens flare */
-    /* a fonte fica nas faixas laterais de cima (x 8–30% ou 70–92%, y 3–12%),
-       longe da marca. Ao trocar de lado, o flare some e reaparece do outro. */
-    const t = now * .001;
-    const u = Math.sin(t * .07 + sy * .0007);
-    const side = u < 0 ? -1 : 1;
-    const fx = clamp(.2 + .21 * Math.abs(u) + (mouseX - .5) * -.06 * side, .2, .42);
-    const sx = vw * (.5 + side * fx);
-    const syy = vh * clamp(.075 + .045 * Math.cos(t * .05 + sy * .0005) + (mouseY - .5) * -.03, .03, .12);
-    const cross = ease(clamp(Math.abs(u) / .22, 0, 1));
-    const cx = vw * .5, cy = vh * .55;
-    const hero = sections[0];
-    const heroVis = hero ? clamp(1 - (sy - hero.top) / hero.h, 0, 1) : 0;
-    flare.core.style.opacity = (.9 - .4 * heroVis).toFixed(3);
-    for (const n of flare.parts) {
-      const x = sx + (cx - sx) * n.k * 2, y = syy + (cy - syy) * n.k * 2;
-      n.style.transform = `translate(${x}px,${y}px) translate(-50%,-50%)`;
+    /* lens flare: só nos trechos com fonte de luz na arte; nasce na luz e cruza a tela conforme a rolagem */
+    let best = null, bw = 0;
+    for (const s of sections) {
+      const A = FLARE[s.id]; if (!A) continue;
+      const ax = mobile ? A.mx : A.x, ay = mobile ? A.my : A.y;
+      const py = s.top + s.h * ay - sy; // posição da luz na tela
+      const w = smooth(-.15, .25, py / innerHeight) * (1 - smooth(.55, .95, py / innerHeight));
+      if (w > bw) { bw = w; best = { x: vw * ax + (mouseX - .5) * 14, y: py, s: A.s }; }
     }
-    flare.style.opacity = ((RM ? .35 : .5 + intensity * .5) * (RM ? 1 : cross) * (1 - P * .6)).toFixed(3);
+    if (best) {
+      const cx = vw * .5 + (vw * .5 - best.x) * .35, cy = innerHeight * .62;
+      for (const n of flare.parts) {
+        const x = best.x + (cx - best.x) * n.k * 1.6, y = best.y + (cy - best.y) * n.k * 1.6;
+        n.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px) translate(-50%,-50%)`;
+      }
+    }
+    const fo = (bw * (best ? best.s : 0) * (RM ? .5 : 1)).toFixed(3);
+    if (flare.o !== fo) { flare.o = fo; flare.style.opacity = fo; flare.style.visibility = +fo > .01 ? 'visible' : 'hidden'; }
 
     if (!RM) drawDust(now, dt);
   }
 
-  function loop(now) { frame(now); requestAnimationFrame(loop); }
+  /* o loop dorme 1,2 s depois que a rolagem para; rolar, redimensionar ou mover o mouse acorda */
+  function loop(now) {
+    frame(now);
+    const idle = now - idleSince;
+    fixed.classList.toggle('fx-idle', idle > 900 && !traveling);
+    if (idle < 1200 || traveling || Math.abs(velocity) > .05) requestAnimationFrame(loop);
+    else running = false;
+  }
+  function wake() { if (running) return; running = true; last = performance.now(); requestAnimationFrame(loop); }
 
-  /* ---------- revelações com profundidade ---------- */
+  /* ---------- revelações ---------- */
   function reveals() {
     const targets = [
-      '.solists-head', '.solo-cover', '.cast-heading', '.cast-rail', '.cast-rail-controls',
+      '.synopsis-head', '.synopsis-lead', '.syn-carousel', '.synopsis-text', '.solists-head', '.solo-cover', '.cast-heading', '.cast-rail', '.cast-rail-controls',
       '.personal-content:not(.personal-share)', '.personal-preview', '.personal-share', '.finale-content',
     ];
     const nodes = document.querySelectorAll(targets.join(','));
@@ -279,18 +391,46 @@
     nodes.forEach((n) => io.observe(n));
   }
 
+  /* brilho em algumas nuvens: pontos de luz dourada nas bordas das nuvens, acendendo devagar */
+  function cloudGlints() {
+    if (RM) return;
+    const spots = {
+      '.sky-passage': [[18, 30, 1], [74, 22, .8], [52, 58, 1.2], [88, 64, .7]],
+      '#sinopse': [[12, 86, .9], [86, 90, 1.1]],
+      '#solistas': [[8, 88, 1], [91, 84, .9], [30, 96, .7]],
+      '.personal-invite': [[14, 90, 1], [70, 94, 1.2]],
+      'main#inicio > footer': [[22, 70, 1], [78, 64, .9]],
+    };
+    for (const sel in spots) {
+      const host = document.querySelector(sel); if (!host) continue;
+      spots[sel].forEach(([x, y, k], i) => {
+        const n = el('span', 'fx-glint', host); n.setAttribute('aria-hidden', 'true');
+        n.style.cssText = `left:${x}%;top:${y}%;--gk:${k};animation-delay:${(-i * 2.3 - x * .05).toFixed(2)}s`;
+      });
+    }
+  }
+
+  /* animações infinitas das seções fora da tela ficam pausadas */
+  function pauseOffscreen() {
+    const io = new IntersectionObserver((entries) => entries.forEach((e) => e.target.classList.toggle('fx-off', !e.isIntersecting)), { rootMargin: '200px 0px' });
+    sections.forEach((s) => io.observe(s));
+  }
+
   /* ---------- viagem pelas nuvens (menu, abrir convite, voltar ao início) ---------- */
+  // o último clique vence: um clique durante a viagem só troca o destino
   function travel(target) {
     if (!target) return;
-    if (RM || traveling) { target.scrollIntoView({ behavior: 'instant', block: 'start' }); return; }
-    traveling = true;
+    travelTarget = target;
+    if (RM) { target.scrollIntoView({ behavior: 'instant', block: 'start' }); return; }
+    if (traveling) return;
+    traveling = true; wake();
     travelLayer.classList.remove('tv-out');
     travelLayer.classList.add('tv-in');
+    const go = () => travelTarget.scrollIntoView({ behavior: 'instant', block: 'start' });
     setTimeout(() => {
-      target.scrollIntoView({ behavior: 'instant', block: 'start' });
+      go();
       travelLayer.classList.replace('tv-in', 'tv-out');
-      // imagens que terminam de carregar podem empurrar a dobra alguns px: realinha sob as nuvens
-      const align = () => { if (Math.abs(target.getBoundingClientRect().top - (parseFloat(getComputedStyle(target).scrollMarginTop) || 0)) > 1) target.scrollIntoView({ behavior: 'instant', block: 'start' }); };
+      const align = () => { const tg = travelTarget; if (Math.abs(tg.getBoundingClientRect().top - (parseFloat(getComputedStyle(tg).scrollMarginTop) || 0)) > 1) go(); };
       setTimeout(align, 160); setTimeout(align, 480);
       setTimeout(() => { travelLayer.classList.remove('tv-out'); traveling = false; }, 1150);
     }, 620);
@@ -311,13 +451,21 @@
   /* ---------- início ---------- */
   whenReady(() => {
     buildFixed();
-    buildWorld();
+    buildSeams();
     reveals();
+    cloudGlints();
+    pauseOffscreen();
     hookNavigation();
-    addEventListener('resize', () => { clearTimeout(measure.t); measure.t = setTimeout(measure, 120); });
-    addEventListener('load', measure);
-    new ResizeObserver(() => { clearTimeout(measure.t); measure.t = setTimeout(measure, 120); }).observe(document.querySelector('main#inicio'));
-    addEventListener('pointermove', (e) => { mouseX = e.clientX / vw; mouseY = e.clientY / vh; }, { passive: true });
-    requestAnimationFrame(loop);
+    const remeasure = () => { clearTimeout(measure.t); measure.t = setTimeout(() => { measure(innerWidth !== lastW); wake(); }, 120); };
+    addEventListener('resize', () => {
+      // barra do navegador do celular: só a altura muda, até ~160 px. Nada é remedido.
+      if (mobile && innerWidth === lastW && Math.abs(innerHeight - vh) < 160) return;
+      remeasure();
+    });
+    addEventListener('load', remeasure);
+    new ResizeObserver(remeasure).observe(document.querySelector('main#inicio'));
+    addEventListener('scroll', wake, { passive: true });
+    addEventListener('pointermove', (e) => { mouseX = e.clientX / vw; mouseY = e.clientY / innerHeight; wake(); }, { passive: true });
+    wake();
   });
 })();

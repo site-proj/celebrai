@@ -341,8 +341,8 @@ html.fx{scroll-behavior:auto}
 .fx-slot .ps-side{width:max(72vw,620px)}
 .fx-slot .ps-glow{width:120vw;height:85vh;border-radius:50%;
   background:radial-gradient(closest-side,rgba(255,255,255,.92),rgba(231,242,253,.55) 40%,rgba(231,242,253,0) 76%)}
-.fx-slot .ps-glow.gold{background:radial-gradient(closest-side,rgba(255,251,236,.78),rgba(255,231,176,.42) 36%,rgba(255,214,140,.12) 60%,rgba(255,214,140,0) 80%)}
-.fx-slot .ps-glow.white{background:radial-gradient(closest-side,rgba(255,255,255,.82),rgba(255,255,255,.42) 48%,rgba(255,255,255,0) 80%)}
+.fx-slot .ps-glow.gold{background:radial-gradient(closest-side,rgba(255,251,236,.95),rgba(255,231,176,.6) 34%,rgba(255,214,140,.2) 58%,rgba(255,214,140,0) 78%)}
+.fx-slot .ps-glow.white{background:radial-gradient(closest-side,#fff,rgba(255,255,255,.6) 45%,rgba(255,255,255,0) 78%)}
 @media(max-width:700px){
   .fx-slot .ps-back{width:290vw}.fx-slot .ps-front{width:360vw}.fx-slot .ps-wisp{width:240vw}
   .fx-slot .ps-side{width:170vw}.fx-slot .ps-glow{width:210vw;height:75vh}
