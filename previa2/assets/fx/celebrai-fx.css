@@ -611,3 +611,5 @@ html.fx .hero-clouds::after{left:77.5%;top:19.5%;animation-delay:1.9s}
 }
 @media(prefers-reduced-motion:reduce){
   html.fx .hero-effects::before,html.fx .hero-effects::after,html.fx .hero-clouds::before,html.fx .hero-clouds::after{animation:none!important;opacity:.45;transform:translate(-50%,-50%) scale(1)}}
+/* Local (celular): tira a faixa creme que ficava por cima do azul (dobra sobre o azul) */
+@media(max-width:700px){html.fx main #local::before{display:none!important}}
