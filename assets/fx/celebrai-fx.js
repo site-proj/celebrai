@@ -488,6 +488,9 @@
   function footerCredit() {
     const host = document.querySelector('.celebrai-finale .finale-content') || document.querySelector('main#inicio > footer');
     if (!host || host.querySelector('.fx-credit')) return;
+    const logo = el('div', 'fx-renascer', host); // logo Renascer (recolorido em dourado via mascara)
+    logo.setAttribute('role', 'img');
+    logo.setAttribute('aria-label', 'Renascer');
     const p = document.createElement('p');
     p.className = 'fx-credit';
     const a = document.createElement('a');
