@@ -558,7 +558,8 @@
   function skySparkle() {
     if (RM) return;
     addEventListener('pointerdown', (e) => {
-      if (e.target.closest('a,button,input,textarea,select,label,[role="button"],.hot,.fx-countdown,.menu')) return;
+      const t = e.target;
+      if (!t || typeof t.closest !== 'function' || t.closest('a,button,input,textarea,select,label,[role="button"],.hot,.fx-countdown,.menu')) return;
       const s = el('span', 'fx-spark', document.body);
       s.style.left = e.clientX + 'px';
       s.style.top = e.clientY + 'px';

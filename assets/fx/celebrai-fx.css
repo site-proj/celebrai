@@ -1,0 +1,682 @@
+/* =====================================================================
+   CELEBRAI 2026 — Camada de ambientação celestial (celebrai-fx.css)
+   Acompanha celebrai-fx.js. Carregada depois do CSS do site.
+   ===================================================================== */
+
+/* ---------- camadas globais ---------- */
+.fx-world{position:absolute;left:0;top:0;width:100%;z-index:25;pointer-events:none;overflow:hidden;contain:strict}
+.fx-seam{position:absolute;left:0;width:100%;height:0;visibility:hidden}
+.fx-seam img,.fx-seam div{position:absolute;left:50%;top:0;will-change:transform,opacity;opacity:0;user-select:none}
+.fx-seam .sm-back{width:max(130vw,1100px);max-width:none}
+.fx-seam .sm-front{width:max(170vw,1300px);max-width:none;filter:blur(1.5px) brightness(1.04)}
+.fx-seam .sm-wisp{width:max(110vw,900px);max-width:none;filter:blur(.6px)}
+.fx-seam .flip{scale:-1 1}
+.fx-seam .sm-side{width:max(62vw,560px);max-width:none}
+.fx-seam .sm-left{left:-22vw}
+.fx-seam .sm-right{left:auto;right:-22vw}
+.fx-seam .sm-glow{width:120vw;height:70vh;border-radius:50%;mix-blend-mode:screen;
+  background:radial-gradient(closest-side,rgba(255,252,238,.95),rgba(255,236,186,.55) 32%,rgba(255,214,140,.18) 58%,rgba(255,214,140,0) 78%)}
+
+.fx-fixed{position:fixed;inset:0;z-index:26;pointer-events:none;overflow:hidden;--fx-i:0;mix-blend-mode:screen}
+.fx-rays{position:absolute;left:50%;top:-30vh;width:180vmax;height:180vmax;translate:-50% -50%;mix-blend-mode:screen;
+  background:repeating-conic-gradient(from 0deg,rgba(255,244,214,0) 0deg 4deg,rgba(255,244,214,.55) 5deg 6.5deg,rgba(255,244,214,0) 8deg 13deg);
+  -webkit-mask-image:radial-gradient(closest-side,transparent 6%,#000 22%,rgba(0,0,0,.35) 48%,transparent 70%);
+  mask-image:radial-gradient(closest-side,transparent 6%,#000 22%,rgba(0,0,0,.35) 48%,transparent 70%);
+  opacity:calc(.06 + var(--fx-i) * .22);animation:fx-spin 160s linear infinite}
+.fx-wash{position:absolute;inset:-10%;mix-blend-mode:screen;
+  background:radial-gradient(ellipse 70% 55% at 50% 48%,rgba(255,252,240,.95),rgba(255,240,205,.6) 38%,rgba(255,226,170,.12) 66%,transparent 80%);
+  opacity:calc(var(--fx-i) * .2)}
+.fx-dust{position:absolute;inset:0;width:100%;height:100%;mix-blend-mode:screen}
+.fx-flare{position:absolute;inset:0;mix-blend-mode:screen}
+.fx-flare img{position:absolute;left:0;top:0;max-width:none;will-change:transform}
+.fx-flare .fl-core{width:clamp(260px,34vw,560px);opacity:.9}
+.fx-flare .fl-streak{width:clamp(700px,120vw,2200px);height:clamp(28px,3vw,54px);opacity:.75}
+.fx-flare .fl-g{opacity:.32}
+.fx-flare .fl-a{width:clamp(30px,4vw,70px)}
+.fx-flare .fl-b{width:clamp(40px,5vw,90px);opacity:.28}
+.fx-flare .fl-c{width:clamp(160px,22vw,380px);opacity:.22}
+.fx-flare .fl-d{width:clamp(70px,9vw,150px);opacity:.2}
+.fx-flare .fl-e{width:clamp(110px,15vw,240px);opacity:.25}
+@keyframes fx-spin{to{rotate:360deg}}
+
+/* ---------- câmera guiada pelo scroll ---------- */
+.fx .fx-cam{--fx-s:1;--fx-ty:0%;--fx-tx:0%;--fx-r:0deg}
+.fx .fold.fx-cam{overflow:clip}
+.fx .fold.fx-cam > div{scale:var(--fx-s);translate:var(--fx-tx) var(--fx-ty);rotate:var(--fx-r);will-change:scale,translate}
+.fx .fold-opening.fx-cam > .hero-camera{transform-origin:50% 58%}
+.fx .cast-carousel.fx-cam{overflow:clip}
+.fx .cast-carousel.fx-cam::before{scale:calc(var(--fx-s) + .06);translate:var(--fx-tx) calc(var(--fx-ty) * .8);rotate:var(--fx-r)}
+.fx-still .fx-cam > div{scale:none!important;translate:none!important;rotate:none!important}
+
+/* revelações com profundidade */
+.fx [data-fx-rv]{opacity:0;transform:perspective(1100px) translate3d(0,46px,-60px) rotateX(6deg);filter:blur(7px);
+  transition:opacity 1s ease var(--rv-d,0s),transform 1.3s cubic-bezier(.16,1,.3,1) var(--rv-d,0s),filter 1s ease var(--rv-d,0s)}
+.fx [data-fx-rv][data-fx-in]{opacity:1;transform:none;filter:none}
+.fx .personal-preview[data-fx-rv]{transform:perspective(1200px) translate3d(40px,30px,-120px) rotateY(-16deg)}
+.fx .personal-preview[data-fx-rv][data-fx-in]{transform:none;animation:fx-float 7s ease-in-out 1.4s infinite}
+@keyframes fx-float{0%,100%{translate:0 0;rotate:0deg}50%{translate:0 -10px;rotate:.4deg}}
+.fx-still [data-fx-rv]{opacity:1!important;transform:none!important;filter:none!important;animation:none!important}
+
+/* ---------- viagem pelas nuvens ---------- */
+.fx-travel{position:fixed;inset:0;z-index:60;pointer-events:none;visibility:hidden;overflow:hidden}
+.fx-travel.tv-in,.fx-travel.tv-out{visibility:visible}
+.fx-travel .tv-wash{position:absolute;inset:-20%;background:radial-gradient(ellipse 60% 55% at 50% 50%,#fffdf6 0,#fff6e2 40%,#f3e8d4 70%,#dfe9f3 100%);opacity:0}
+.fx-travel .tv-c{position:absolute;max-width:none;opacity:0;will-change:transform,opacity}
+.fx-travel .tv-l{width:190vw;left:-120vw;top:18vh}
+.fx-travel .tv-r{width:190vw;left:30vw;top:42vh;scale:-1 1}
+.fx-travel .tv-bl{width:120vw;left:-60vw;top:55vh}
+.fx-travel .tv-br{width:120vw;left:40vw;top:-8vh}
+.fx-travel .tv-t{width:160vw;left:-30vw;top:30vh}
+.fx-travel .tv-sun{position:absolute;left:50%;top:42%;width:90vmax;max-width:none;translate:-50% -50%;mix-blend-mode:screen;opacity:0}
+.fx-travel.tv-in .tv-wash{animation:tv-wash-in .62s ease-in both}
+.fx-travel.tv-in .tv-c{animation:tv-cloud-in .62s cubic-bezier(.5,0,.75,0) both}
+.fx-travel.tv-in .tv-l,.fx-travel.tv-in .tv-bl{--tx:55vw}
+.fx-travel.tv-in .tv-r,.fx-travel.tv-in .tv-br{--tx:-55vw}
+.fx-travel.tv-in .tv-t{--tx:0vw;animation-delay:.08s}
+.fx-travel.tv-in .tv-sun{animation:tv-sun .62s ease-in both}
+.fx-travel.tv-out .tv-wash{animation:tv-wash-out 1.1s ease-out both}
+.fx-travel.tv-out .tv-c{animation:tv-cloud-out 1.1s cubic-bezier(.2,.7,.3,1) both}
+.fx-travel.tv-out .tv-l,.fx-travel.tv-out .tv-bl{--tx:55vw;--tx2:-10vw}
+.fx-travel.tv-out .tv-r,.fx-travel.tv-out .tv-br{--tx:-55vw;--tx2:10vw}
+.fx-travel.tv-out .tv-t{--tx:0vw;--tx2:0vw}
+.fx-travel.tv-out .tv-sun{animation:tv-sun-out 1.1s ease-out both}
+@keyframes tv-wash-in{from{opacity:0}to{opacity:1}}
+@keyframes tv-wash-out{from{opacity:1}to{opacity:0}}
+@keyframes tv-cloud-in{from{opacity:0;transform:translate(calc(var(--tx) * -.4),8vh) scale(.7)}to{opacity:1;transform:translate(var(--tx),0) scale(1.25)}}
+@keyframes tv-cloud-out{from{opacity:1;transform:translate(var(--tx),0) scale(1.25)}to{opacity:0;transform:translate(calc(var(--tx) + var(--tx2) * 6),-6vh) scale(2.6)}}
+@keyframes tv-sun{from{opacity:0;scale:.5}to{opacity:.9;scale:1.2}}
+@keyframes tv-sun-out{from{opacity:.9;scale:1.2}to{opacity:0;scale:2}}
+
+/* remove o brilho fixo antigo das emendas (substituído pelas passagens de nuvem) */
+.fx #convite::before,.fx #jornada::before{display:none!important}
+
+@media(max-width:700px){
+  .fx-seam .sm-back{width:260vw}
+  .fx-seam .sm-front{width:320vw}
+  .fx-seam .sm-wisp{width:220vw}
+  .fx-seam .sm-side{width:150vw}
+  .fx-seam .sm-left{left:-70vw}.fx-seam .sm-right{right:-70vw}
+  .fx-seam .sm-glow{width:200vw;height:60vh}
+  .fx-flare .fl-core{width:clamp(140px,40vw,220px)}
+  .fx-flare .fl-streak{width:220vw;height:22px}
+  .fx-travel .tv-l,.fx-travel .tv-r{width:360vw}
+  .fx-travel .tv-l{left:-260vw}.fx-travel .tv-r{left:0}
+  .fx-travel .tv-bl,.fx-travel .tv-br,.fx-travel .tv-t{width:260vw}
+}
+@media(prefers-reduced-motion:reduce){
+  .fx-rays{animation:none}
+  .fx-travel{display:none}
+}
+
+/* =====================================================================
+   AMBIENTAÇÃO DAS DOBRAS SEM ARTE (Solistas, Elenco, Envie o convite)
+   ===================================================================== */
+html.fx .solists.blend,html.fx .personal-invite{position:relative;isolation:isolate;overflow:clip}
+html.fx .solists.blend{background:none!important}
+html.fx .solists.blend::before,html.fx .personal-invite::before,html.fx .synopsis::before{
+  content:"";position:absolute;z-index:-1;inset:0;left:0;right:0;top:0;bottom:0;width:auto;height:auto;filter:none;pointer-events:none;
+  background:linear-gradient(180deg,rgba(255,250,238,.0) 0%,rgba(255,250,238,0) 55%,rgba(255,246,228,.55) 100%),
+    url(ceu-raios.webp) center 35% / cover no-repeat,#5d97d4;
+  -webkit-mask-image:linear-gradient(to bottom,transparent,#000 var(--ov));
+  mask-image:linear-gradient(to bottom,transparent,#000 var(--ov));
+  scale:calc(var(--fx-s,1) + .04);translate:var(--fx-tx,0) calc(var(--fx-ty,0%) * .7);rotate:var(--fx-r,0deg)}
+html.fx .solists.blend::after{content:"";position:absolute;z-index:-1;left:-10%;right:-10%;bottom:-2%;height:42%;pointer-events:none;
+  background:url(cloud-bank-2.webp) center bottom / 100% auto no-repeat;opacity:.95;animation:fx-drift 26s ease-in-out infinite alternate}
+@keyframes fx-drift{from{translate:-2% 0}to{translate:2% -2%}}
+html.fx .solists-head{display:grid;justify-items:center;gap:.5rem;margin:0 auto clamp(1rem,2.6vw,2rem);text-align:center;line-height:1}
+html.fx .solists-eyebrow{font:600 clamp(.62rem,1.1vw,.8rem)/1 var(--f-caps);letter-spacing:.42em;text-indent:.42em;text-transform:uppercase;color:#fff6dd;text-shadow:0 1px 8px #0b3a74}
+html.fx .solists-head h2{margin:0;font:700 clamp(2.4rem,5.4vw,3.8rem)/1 var(--f-serif);letter-spacing:.02em;
+  background:var(--gold-ink,linear-gradient(180deg,#f6e3a8,#e4b45e 44%,#b9802c 72%,#8a5a17));-webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 1px 0 #6b4310) drop-shadow(0 4px 12px rgba(11,42,85,.45))}
+html.fx .solists-head::after{content:"";width:min(42vw,220px);height:1.5px;background:linear-gradient(90deg,#c9923800,#f1cd84 50%,#c9923800)}
+html.fx .solo-cover{border-color:rgba(241,205,132,.9);background:rgba(255,248,232,.55);backdrop-filter:blur(6px);
+  box-shadow:0 30px 80px rgba(8,40,80,.35),0 0 0 1px rgba(255,236,190,.5),0 0 60px rgba(255,220,140,.35)}
+html.fx .solo-cover img{transition:scale 1.2s cubic-bezier(.16,1,.3,1)}
+html.fx .solo-cover:hover img{scale:1.035}
+html.fx .solo-cover-label{box-shadow:0 8px 26px rgba(8,40,80,.3),0 0 22px rgba(255,220,140,.5)}
+html.fx .solo-cover-label::before{content:"";position:absolute;inset:-6px;border-radius:inherit;border:1.5px solid #ffe7ad;opacity:0;animation:fx-ping 2.6s ease-out 1s infinite;pointer-events:none}
+@keyframes fx-ping{0%{opacity:.9;scale:1}100%{opacity:0;scale:1.25 1.6}}
+
+/* Elenco: título sem repetição e legendas mais legíveis */
+html.fx .cast-carousel .cast-heading::before{content:"Quem dá vida à história"!important}
+html.fx .cast-card:not(.is-current) .cast-card-name{opacity:1;filter:drop-shadow(0 1px 1px rgba(7,28,54,1)) drop-shadow(0 0 10px rgba(8,40,70,.95))!important}
+html.fx .cast-card-name{font-size:clamp(1.1rem,3.2vw,1.45rem)}
+
+/* Envie o convite: céu com raios, cartão de vidro e prévia flutuante */
+html.fx .personal-invite{background:none!important;color:#173b6a}
+html.fx .personal-invite::before{background:
+    linear-gradient(180deg,rgba(252,247,237,.96) 0,rgba(252,247,237,.8) clamp(30px,5vw,70px),rgba(250,243,228,.4) clamp(70px,11vw,150px),rgba(248,240,224,0) clamp(120px,20vw,260px)),
+    linear-gradient(90deg,rgba(255,250,240,.28),rgba(255,250,240,0) 55%),
+    url(ceu-raios.webp) center 30% / cover no-repeat,#9cc0e4}
+html.fx .personal-invite::after{content:"";position:absolute;z-index:-1;left:-12%;right:-12%;top:auto;bottom:-4%;width:auto;height:38%;filter:none;
+  background:url(cloud-bank.webp) center bottom / 100% auto no-repeat;opacity:1;animation:fx-drift 30s ease-in-out infinite alternate-reverse}
+html.fx .personal-content:not(.personal-share){padding:clamp(1.4rem,3vw,2.4rem);border-radius:22px;
+  background:linear-gradient(160deg,rgba(255,253,246,.86),rgba(255,247,230,.7));border:1px solid rgba(233,191,115,.75);
+  box-shadow:0 30px 70px rgba(9,46,92,.28),inset 0 0 0 1px rgba(255,255,255,.55);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+html.fx .personal-content h2{font-style:italic;background:var(--gold-ink,linear-gradient(180deg,#f6e3a8,#e4b45e 44%,#b9802c 72%,#8a5a17));-webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 1px 0 #7a4c12) drop-shadow(0 3px 8px rgba(11,42,85,.25))}
+html.fx .personal-content label{color:#8a5a17}
+html.fx .personal-content input{background:#fffdf7;box-shadow:inset 0 1px 3px rgba(23,59,106,.12)}
+html.fx .personal-share{padding:0 clamp(1.4rem,3vw,2.4rem)}
+html.fx .personal-share small{color:#16365f!important;opacity:1!important;text-shadow:0 0 8px rgba(255,252,240,.9),0 0 2px #fff}
+html.fx .personal-preview canvas{border-radius:14px;box-shadow:0 40px 90px rgba(9,46,92,.42),0 0 0 1px rgba(255,236,190,.7),0 0 80px rgba(255,220,140,.45)!important}
+@media(max-width:700px){
+  html.fx .solists.blend::after{height:30%}
+  html.fx .personal-share{padding:0}
+  html.fx .personal-invite::after{height:22%}
+}
+@media(prefers-reduced-motion:reduce){html.fx .solists.blend::after,html.fx .personal-invite::after,html.fx .solo-cover-label::before{animation:none}}
+
+/* =====================================================================
+   ENCERRAMENTO: o mesmo céu com raios, suavizado, no lugar do creme liso
+   ===================================================================== */
+html.fx .celebrai-finale::after{content:"";position:absolute;z-index:-2;inset:0;pointer-events:none;
+  background:linear-gradient(180deg,rgba(255,249,238,.78) 0,rgba(255,249,238,.5) 30%,rgba(255,247,232,.34) 62%,rgba(238,244,250,.55) 100%),
+    url(ceu-raios.webp) 50% 70% / cover no-repeat,#cfe0ef;
+  -webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 var(--cloud-overlap,60px));
+  mask-image:linear-gradient(to bottom,transparent 0,#000 var(--cloud-overlap,60px));
+  scale:calc(var(--fx-s,1) + .04);translate:0 calc(var(--fx-ty,0%) * .5)}
+html.fx .celebrai-finale img{filter:drop-shadow(0 6px 18px rgba(255,250,236,.9))}
+@media(max-width:700px){
+  html.fx .celebrai-finale::after{background-image:linear-gradient(180deg,rgba(255,249,238,.78) 0,rgba(255,249,238,.5) 30%,rgba(255,247,232,.34) 62%,rgba(238,244,250,.55) 100%),url(ceu-raios-m.webp)}
+}
+
+/* =====================================================================
+   EMENDAS SEM NUVEM: quando a página está parada as nuvens somem, então
+   as dobras se fundem por uma sobreposição maior e mais suave
+   ===================================================================== */
+html.fx main{--ov:clamp(34px,4.6vw,80px)}
+html.fx main .fold-local{--ov:clamp(18px,2.6vw,44px);--art-feather:clamp(14px,2vw,34px)}
+@media(max-width:700px){html.fx main{--ov:34px}}
+
+/* Elenco: nome do personagem legível sobre o céu claro */
+html.fx .cast-card .cast-card-name,html.fx .cast-card:not(.is-current) .cast-card-name{
+  filter:drop-shadow(0 1px 0 rgba(61,37,6,.9)) drop-shadow(0 0 5px rgba(4,22,46,.95)) drop-shadow(0 2px 12px rgba(4,22,46,.75))!important;opacity:1}
+
+/* fundos das dobras em HTML: a câmera só aproxima a partir do topo. Sem
+   deslocamento vertical, a faixa de fusão com a dobra de cima não se move
+   e a borda da dobra anterior não aparece cortada */
+html.fx .solists.blend::before,html.fx .personal-invite::before,html.fx .cast-carousel.fx-cam::before{translate:none!important;rotate:none!important;transform-origin:50% 0}
+html.fx .celebrai-finale::after{translate:none;transform-origin:50% 0}
+/* a dobra seguinte cobre a borda de baixo: o conteúdo ganha esse espaço a mais */
+html.fx .cast.blend.cast-carousel{padding-bottom:calc(var(--ov) + clamp(1.75rem,5vw,4rem))}
+html.fx .solists.blend{padding-bottom:calc(var(--ov) + clamp(1.25rem,3vw,2.5rem))}
+html.fx .personal-invite{padding-bottom:calc(var(--ov) + clamp(2.5rem,5vw,5rem))}
+/* Envie o convite: título com dourado mais escuro, legível sobre o cartão claro */
+html.fx .personal-content h2{background:linear-gradient(180deg,#d09a3c 0%,#a8711f 45%,#7a4c12 80%,#5e3a0b);-webkit-background-clip:text;background-clip:text;
+  filter:drop-shadow(0 1px 0 rgba(255,250,236,.9)) drop-shadow(0 2px 6px rgba(11,42,85,.18))}
+
+/* dobras com arte: o degradê de fusão fica na própria dobra (que não se move),
+   e não na arte (que a câmera aproxima). Assim a emenda nunca vira um corte reto */
+html.fx main .fold.blend:not(.fold-opening){
+  -webkit-mask-image:linear-gradient(to bottom,transparent 0,rgba(0,0,0,.35) calc(var(--ov) * .4),#000 var(--ov));
+  mask-image:linear-gradient(to bottom,transparent 0,rgba(0,0,0,.35) calc(var(--ov) * .4),#000 var(--ov))}
+
+/* Elenco: contador e setas num vidro escuro, legíveis sobre as nuvens claras */
+html.fx .cast-rail-controls{width:fit-content;max-width:calc(100% - 2rem);margin-inline:auto;padding:.35rem .55rem;border-radius:999px;
+  background:rgba(9,38,78,.42);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);box-shadow:0 6px 20px rgba(9,38,78,.22)}
+html.fx .cast-rail-count,html.fx .cast-rail-count b{color:#fff6df}
+/* celular e tablet em pé: a Jornada fica display:none aqui, então não há
+   "ATO III · ETERNIDADE" no pé dela para proteger. Um fade mais longo funde o
+   céu da Sinopse ao de Solistas e apaga a linha da emenda */
+@media(max-width:700px),(orientation:portrait){html.fx main #solistas,html.fx main #elenco,html.fx main #compartilhar{--ov:clamp(56px,15vw,96px)}}
+
+/* Sinopse: o mesmo céu com raios dos Solistas, com nuvem no pé */
+html.fx .synopsis::after{content:"";position:absolute;z-index:-1;left:-10%;right:-10%;bottom:-2%;height:30%;pointer-events:none;
+  background:url(cloud-bank.webp) center bottom / 100% auto no-repeat;opacity:.9;animation:fx-drift 28s ease-in-out infinite alternate}
+html.fx .synopsis::before{translate:none!important;transform-origin:50% 0}
+@media(prefers-reduced-motion:reduce){html.fx .synopsis::after{animation:none}}
+
+/* =====================================================================
+   REFINAMENTO VISUAL (itens 1 a 14 aprovados em 29/11)
+   Escala de texto: título / subtítulo / texto / legenda, nada abaixo de 14 px.
+   ===================================================================== */
+html.fx{--t-title:clamp(2.25rem,5vw,3.75rem);--t-sub:clamp(1.25rem,2.2vw,1.6rem);--t-body:clamp(1.0625rem,1.5vw,1.1875rem);--t-label:.875rem;
+  --ink-gold:linear-gradient(180deg,#fff1c7,#f1cd84 42%,#d9a24a 72%,#b8802c);--ink-gold-dark:linear-gradient(180deg,#c8913a,#a26b1d 50%,#7a4c12)}
+
+/* 2 e 3: rótulos (eyebrows) legíveis: 14 px, claros, com sombra firme */
+html.fx .synopsis-eyebrow,html.fx .solists-eyebrow,html.fx .cast-carousel .cast-heading::before{
+  font:600 var(--t-label)/1.2 var(--f-caps)!important;letter-spacing:.28em!important;text-indent:.28em;color:#fffaf0!important;opacity:1!important;
+  text-shadow:0 1px 2px rgba(5,28,60,.9),0 0 12px rgba(5,28,60,.65)!important}
+
+/* 4: entrada única e curta, sem desfoque; sem pulsação; sem flutuação */
+html.fx [data-fx-rv]{filter:none!important;transform:translateY(22px);transition:opacity .7s ease var(--rv-d,0s),transform .8s cubic-bezier(.2,.7,.2,1) var(--rv-d,0s)}
+html.fx [data-fx-rv][data-fx-in]{transform:none}
+html.fx .personal-preview[data-fx-rv]{transform:translateY(22px)}
+html.fx .personal-preview[data-fx-rv][data-fx-in]{transform:none;animation:none}
+html.fx .solo-cover-label::before{content:none;animation:none}
+/* hover igual em todos os botões */
+html.fx .action,html.fx .solo-cover-label{transition:transform .2s ease,box-shadow .2s ease,background .2s ease}
+html.fx .action:hover,html.fx .action:focus-visible,html.fx .solo-cover:hover .solo-cover-label{transform:translateY(-2px);box-shadow:0 10px 24px rgba(8,38,78,.35),0 0 0 1px rgba(255,226,160,.6)}
+
+/* 5: botão do menu dourado sobre azul, ícone desenhado */
+html.fx .menu-button{background:#0b2f63!important;border:1.5px solid #e9bf73!important;color:#ffe3a6!important;
+  box-shadow:0 6px 18px rgba(4,22,48,.35)!important;-webkit-backdrop-filter:none;backdrop-filter:none}
+html.fx .menu-button:hover{background:#124d85!important}
+html.fx .menu-button svg{display:block}
+
+/* 6 e 7: Sinopse com abertura em destaque e colunas no desktop */
+html.fx .synopsis-head h2{font-size:var(--t-title)}
+html.fx .synopsis-text{max-width:60rem;background:none;border:0;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;padding:0;color:#fffaf0}
+html.fx .synopsis-text p{font-size:var(--t-body);line-height:1.62;text-shadow:0 1px 2px rgba(5,28,60,.85),0 0 14px rgba(5,28,60,.55)}
+html.fx .synopsis-text p:first-child{max-width:34ch;margin:0 auto 1.6rem;text-align:center;font:italic 600 var(--t-sub)/1.35 var(--f-serif);color:#fff6dd}
+html.fx .synopsis-text p:not(:first-child){padding:clamp(1.1rem,2.4vw,1.6rem) clamp(1.1rem,2.6vw,1.8rem);border-radius:16px;margin:0;
+  background:rgba(255,252,244,.93);color:#173b6a;text-shadow:none;box-shadow:0 18px 44px rgba(9,46,92,.22)}
+@media(min-width:861px){html.fx .synopsis-text{display:grid;grid-template-columns:1fr 1fr;gap:1.25rem}html.fx .synopsis-text p:first-child{grid-column:1 / -1}}
+@media(max-width:860px){html.fx .synopsis-text p:not(:first-child)+p{margin-top:1rem}}
+html.fx .synopsis-medal{--d:clamp(88px,11.5vw,136px)}
+html.fx .synopsis-acts li{font-size:var(--t-label);letter-spacing:.16em;gap:.7rem}
+html.fx .synopsis-acts li > span:last-child{padding:.3rem .75rem;border-radius:999px;background:rgba(8,38,78,.55);color:#fff6df;text-shadow:none}
+
+/* 8: Solistas com título à esquerda e foto mais larga */
+@media(min-width:861px){
+  html.fx .solists-head{justify-items:start;text-align:left;width:min(100%,1180px);margin-inline:auto}
+  html.fx .solists-head::after{display:none}
+  html.fx .solo-cover{width:min(100%,1180px)}
+}
+html.fx .solists-head h2{font-size:var(--t-title)}
+html.fx .solo-cover-label{gap:.55rem;font:700 var(--t-label)/1 var(--f-caps);letter-spacing:.1em;padding:.7rem 1.2rem;min-height:48px;background:#0b2f63;color:#ffe3a6;border-color:#e9bf73}
+html.fx .solo-cover:hover .solo-cover-label{background:#124d85}
+
+/* 9 e 10: Elenco com nome bem visível e título maior */
+html.fx .cast-carousel .cast-heading h2{font-size:var(--t-title)}
+html.fx .cast-card .cast-card-name,html.fx .cast-card:not(.is-current) .cast-card-name{
+  background:none;color:#fffaf0;-webkit-text-fill-color:#fffaf0;font:italic 700 clamp(1.15rem,2.2vw,1.45rem)/1.2 var(--f-serif);
+  filter:none!important;text-shadow:0 1px 2px rgba(5,28,60,.95),0 0 10px rgba(5,28,60,.8),0 0 22px rgba(5,28,60,.5);opacity:1;align-self:center;text-align:center}
+html.fx .cast-card.is-current .cast-card-name{color:#ffe3a6;-webkit-text-fill-color:#ffe3a6}
+html.fx .cast-rail-count{font-size:var(--t-label)}
+
+/* 11 e 12: Envie o convite com botões dentro do cartão, alinhado à prévia */
+@media(min-width:701px){
+  html.fx .personal-wrap{grid-template-rows:auto;align-items:start}
+  html.fx .personal-wrap > .personal-content:first-child{align-self:center;grid-row:1}
+  html.fx .personal-wrap > .personal-preview{grid-row:1}
+}
+html.fx .personal-content h2{font-size:var(--t-title)}
+html.fx .personal-content label{font:600 var(--t-label)/1.3 var(--f-caps);letter-spacing:.12em;color:#7a4c12}
+html.fx .personal-actions{margin:1.2rem 0 .9rem;gap:.7rem}
+html.fx .personal-actions .action{min-height:50px;padding:.8rem 1.3rem;font-size:.875rem;letter-spacing:.08em;flex:1 1 180px}
+html.fx .personal-content small{font:500 .9375rem/1.5 var(--f-serif)!important;color:#2b4a6f!important;max-width:44ch;text-shadow:none!important;opacity:1!important}
+
+/* 13: Encerramento com botão maior e respiro */
+html.fx .celebrai-finale .finale-content{gap:clamp(1.75rem,4vw,2.5rem)}
+html.fx .celebrai-finale .action{min-height:52px;padding:.9rem 1.9rem;font-size:.9375rem;letter-spacing:.1em}
+
+/* 14: celular com margens iguais, toques de 44 px e ajuste em 360 px */
+@media(max-width:700px){
+  html.fx .synopsis,html.fx .solists.blend,html.fx .personal-invite{padding-left:1.25rem;padding-right:1.25rem}
+  html.fx .cast-rail-controls button{min-width:44px;min-height:44px}
+  html.fx .synopsis-text p:first-child{font-size:1.3rem}
+}
+@media(max-width:380px){
+  html.fx .synopsis-medal{--d:80px}
+  html.fx .synopsis-acts{gap:.6rem}
+  html.fx .synopsis-acts li{letter-spacing:.08em}
+}
+/* ajustes após a primeira prévia do refinamento */
+html.fx .synopsis-text p:first-child{max-width:40rem;padding:clamp(1rem,2.2vw,1.4rem) clamp(1.2rem,3vw,2rem);border-radius:16px;
+  background:rgba(255,252,244,.95);color:#173b6a;text-shadow:none;box-shadow:0 18px 44px rgba(9,46,92,.22)}
+@media(min-width:861px){html.fx .synopsis-text p:first-child{justify-self:center}}
+@media(min-width:861px){html.fx .solo-cover{width:min(100%,1080px)}html.fx .solists-head{width:min(100%,1080px)}}
+html.fx .solo-cover-label{white-space:nowrap;letter-spacing:.06em}
+html.fx .cast-card .cast-card-name,html.fx .cast-card:not(.is-current) .cast-card-name{font-size:clamp(1.3rem,2.4vw,1.65rem)!important;font-style:normal!important;letter-spacing:.01em}
+
+/* =====================================================================
+   PASSAGENS ENTRE SEÇÕES (guiadas pela rolagem) + fases 2 e 4 da auditoria
+   ===================================================================== */
+html.fx{scroll-behavior:auto}
+.fx-world{display:none}
+/* véu de tela inteira: encobre a seção atual no ápice da passagem */
+.fx-veil{position:fixed;inset:-6vh 0;z-index:24;pointer-events:none;opacity:0;
+  background:radial-gradient(ellipse 85% 70% at 50% 50%,rgba(255,255,255,.97),rgba(243,248,255,.94) 48%,rgba(212,230,249,.9) 100%)}
+.fx-veil.gold{background:radial-gradient(ellipse 85% 70% at 50% 50%,rgba(255,253,244,.97),rgba(255,242,212,.93) 46%,rgba(214,231,250,.9) 100%)}
+.fx-veil.white{background:radial-gradient(ellipse 90% 75% at 50% 50%,#fff,rgba(250,252,255,.97) 55%,rgba(226,238,251,.94) 100%)}
+/* nuvens da passagem: 3 conjuntos reaproveitados, presos à tela */
+.fx-pass{position:fixed;inset:0;z-index:25;pointer-events:none;overflow:hidden}
+.fx-slot{position:absolute;inset:0;visibility:hidden}
+.fx-slot.on{visibility:visible}
+.fx-slot>*{position:absolute;left:50%;top:50%;max-width:none;opacity:0;user-select:none}
+.fx-slot.on>*{will-change:transform,opacity}
+.fx-slot .ps-back{width:max(140vw,1100px)}
+.fx-slot .ps-front{width:max(185vw,1300px)}
+.fx-slot .ps-wisp{width:max(120vw,900px)}
+.fx-slot .ps-side{width:max(72vw,620px)}
+.fx-slot .ps-glow{width:120vw;height:85vh;border-radius:50%;
+  background:radial-gradient(closest-side,rgba(255,255,255,.92),rgba(231,242,253,.55) 40%,rgba(231,242,253,0) 76%)}
+.fx-slot .ps-glow.gold{background:radial-gradient(closest-side,rgba(255,251,236,.95),rgba(255,231,176,.6) 34%,rgba(255,214,140,.2) 58%,rgba(255,214,140,0) 78%)}
+.fx-slot .ps-glow.white{background:radial-gradient(closest-side,#fff,rgba(255,255,255,.6) 45%,rgba(255,255,255,0) 78%)}
+@media(max-width:700px){
+  .fx-slot .ps-back{width:290vw}.fx-slot .ps-front{width:360vw}.fx-slot .ps-wisp{width:240vw}
+  .fx-slot .ps-side{width:170vw}.fx-slot .ps-glow{width:210vw;height:75vh}
+}
+/* camada de luz sem mistura na tela inteira; os flares agora têm transparência própria */
+.fx-fixed,.fx-rays,.fx-wash,.fx-dust,.fx-flare{mix-blend-mode:normal}
+.fx-rays{opacity:calc(var(--fx-i) * .28)}
+.fx-dust{transition:opacity .9s ease}
+.fx-fixed.fx-idle .fx-dust{opacity:0}
+.fx-fixed.fx-idle .fx-rays{animation-play-state:paused}
+/* animações infinitas pausadas fora da tela */
+html.fx .fx-off,html.fx .fx-off *,html.fx .fx-off::before,html.fx .fx-off::after,html.fx .fx-off *::before,html.fx .fx-off *::after{animation-play-state:paused!important}
+/* câmera das artes agora é escrita direto na caixa */
+html.fx .fold.fx-cam > div{will-change:auto}
+html.fx .fold.fx-cam:not(.fx-off) > div{will-change:scale,translate}
+img.fx-rays{background:none;-webkit-mask-image:none;mask-image:none;width:150vmax;height:150vmax;max-width:none}
+.fx-fixed.fx-calm .fx-rays,.fx-fixed.fx-calm .fx-wash{visibility:hidden;animation-play-state:paused}
+/* trecho de céu entre a Abertura e o Convite: nunca fica vazio, mesmo antes das nuvens da passagem chegarem */
+html.fx .sky-passage{margin-top:-2px;
+  background:url(cloud-bank.webp) center top / max(150%,1000px) auto no-repeat,
+    url(cloud-wisp.webp) 30% 42% / max(110%,800px) auto no-repeat,
+    url(cloud-bank-2.webp) center 72% / max(140%,1000px) auto no-repeat,
+    linear-gradient(180deg,#e8d9c8 0%,#f1f4f8 28%,#cfe0f1 60%,#7aa8d8 88%,#4583c5 100%)}
+@media(max-width:700px),(orientation:portrait){
+  /* celular: encurta o trecho de ceu entre Abertura e Convite (o build punha
+     65svh ~528px) para o Convite aparecer logo ao rolar, com passagem curta */
+  html.fx .sky-passage{height:clamp(150px,24svh,210px);background:url(cloud-bank.webp) center top / 330% auto no-repeat,
+    url(cloud-wisp.webp) 30% 42% / 240% auto no-repeat,
+    url(cloud-bank-2.webp) center 72% / 300% auto no-repeat,
+    linear-gradient(180deg,#e2d8d6 0%,#f1f4f8 28%,#c4dbf2 60%,#3d8ad8 88%,#0874d6 100%)}
+}
+/* Abertura: a sobra da tela vira céu com raios e nuvens, no tom da arte */
+html.fx .fold-opening .hero-fill{filter:none;inset:0;
+  background:url(cloud-bank.webp) center bottom / max(170%,1200px) auto no-repeat,
+    linear-gradient(180deg,rgba(255,255,255,0) 55%,rgba(250,240,228,.85) 100%),
+    url(ceu-raios.webp) center 35% / cover no-repeat,#5d97d4}
+@media(max-width:700px),(orientation:portrait){
+  html.fx .fold-opening .hero-fill{background:url(cloud-bank.webp) center bottom / 360% auto no-repeat,
+    linear-gradient(180deg,rgba(255,255,255,0) 55%,rgba(246,238,236,.85) 100%),
+    url(ceu-raios-m.webp) center 30% / cover no-repeat,#2f86d8}
+}
+/* =====================================================================
+   SINOPSE no céu contínuo (referência aprovada): título em duas linhas,
+   resumo ao lado, céu claro com nuvens. Textos do Fabinho sem alteração.
+   ===================================================================== */
+html.fx .synopsis{color:#12305a;text-align:left}
+html.fx .synopsis::before{background:url(cloud-bank.webp) center top / max(160%,1100px) auto no-repeat,
+  linear-gradient(180deg,#fbf6ef 0%,#f4f8fd 26%,#e6f0fb 70%,#d6e7f8 100%)!important;
+  -webkit-mask-image:linear-gradient(to bottom,transparent,#000 var(--ov));mask-image:linear-gradient(to bottom,transparent,#000 var(--ov))}
+html.fx .synopsis::after{opacity:.75}
+html.fx .synopsis-inner{max-width:66rem;justify-items:stretch}
+html.fx .synopsis-intro{display:grid;gap:1.1rem;align-items:center}
+html.fx .synopsis-head{justify-items:start;text-align:left;gap:.5rem}
+html.fx .synopsis-head::after{display:none}
+html.fx .synopsis-eyebrow{color:#a8741f;text-shadow:none;text-indent:0}
+html.fx .synopsis-head h2{max-width:none;font:600 clamp(2.1rem,4.6vw,3.4rem)/1.08 var(--f-serif);color:#12305a;text-shadow:none;background:none;-webkit-text-fill-color:currentColor}
+html.fx .synopsis-head h2 span{display:block}
+html.fx .synopsis-head h2 em{display:block;font-style:italic;color:#a8741f;-webkit-text-fill-color:#a8741f}
+html.fx .synopsis-divider{display:none}
+html.fx .synopsis-lead{margin:0;max-width:30rem;font:500 clamp(1.08rem,1.6vw,1.22rem)/1.55 var(--f-serif);color:#1d3b63}
+@media(min-width:861px){
+  html.fx .synopsis-intro{grid-template-columns:minmax(0,1.25fr) auto minmax(0,1fr);gap:clamp(1.5rem,3.5vw,3rem)}
+  html.fx .synopsis-divider{display:block;width:1px;height:5.5rem;background:linear-gradient(180deg,#c9923800,#c99238 50%,#c9923800);position:relative}
+  html.fx .synopsis-divider::after{content:"✦";position:absolute;left:50%;top:50%;translate:-50% -50%;color:#c99238;font-size:.9rem;background:#f1f6fc;padding:.2rem 0}
+}
+html.fx .synopsis-acts{justify-content:center}
+html.fx .synopsis-acts li > span:last-child{background:#12305a;color:#fff6df}
+html.fx .synopsis-text{max-width:none;color:#1d3b63}
+html.fx .synopsis-text p,html.fx .synopsis-text p:first-child{max-width:none;margin:0;text-align:left;font:500 var(--t-body)/1.62 var(--f-serif);color:#1d3b63;text-shadow:none;
+  padding:clamp(1.1rem,2.4vw,1.6rem) clamp(1.1rem,2.6vw,1.8rem);border-radius:16px;background:rgba(255,255,255,.72);border:1px solid rgba(201,146,56,.35);box-shadow:0 14px 34px rgba(18,48,90,.08)}
+@media(min-width:861px){html.fx .synopsis-text{display:grid;grid-template-columns:1fr 1fr;gap:1.25rem}html.fx .synopsis-text p:first-child{grid-column:auto}}
+@media(max-width:860px){html.fx .synopsis-text p+p{margin-top:1rem}}
+html.fx .synopsis-eyebrow{color:#a8741f!important;text-shadow:none!important}
+html.fx .synopsis-acts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));justify-items:center;width:min(100%,40rem);margin-inline:auto}
+/* emenda Convite → Sinopse: o céu claro começa no mesmo creme das nuvens da arte e uma faixa de nuvens cobre a junção */
+html.fx .synopsis::before{-webkit-mask-image:none!important;mask-image:none!important;
+  background:url(cloud-bank-2.webp) center calc(-1 * clamp(40px,9vw,120px)) / max(170%,1200px) auto no-repeat,
+    url(cloud-bank.webp) center top / max(160%,1100px) auto no-repeat,
+    linear-gradient(180deg,#f6ece2 0%,#f7f6f4 18%,#eef4fb 45%,#e2edf9 80%,#d6e7f8 100%)!important}
+@media(max-width:700px){html.fx .synopsis::before{background-size:420% auto,360% auto,auto!important}}
+@media(max-width:400px){html.fx .synopsis-acts li > span:last-child{letter-spacing:.04em;padding:.28rem .6rem;font-size:.8rem}}
+
+/* =====================================================================
+   AJUSTES B (29/11): emendas sem linha, texto da Jornada livre, botão com brilho,
+   títulos do Solistas/Elenco no estilo das artes, Sinopse em movimento, brilho nas nuvens
+   ===================================================================== */
+/* 1. emendas: a seção não corta mais a própria nuvem no pé (o corte virava uma linha reta) */
+html.fx main#inicio>section:not(.fold-opening){overflow-x:clip!important;overflow-y:visible!important}
+/* a seção de cima fica opaca antes de a de baixo terminar: a borda de baixo nunca aparece */
+html.fx .solists.blend::before,html.fx .personal-invite::before,html.fx .synopsis::before,html.fx .cast-carousel::before{
+  -webkit-mask-image:linear-gradient(to bottom,transparent,#000 calc(var(--ov) * .7))!important;mask-image:linear-gradient(to bottom,transparent,#000 calc(var(--ov) * .7))!important}
+html.fx main .fold.blend:not(.fold-opening){
+  -webkit-mask-image:linear-gradient(to bottom,transparent 0,rgba(0,0,0,.4) calc(var(--ov) * .3),#000 calc(var(--ov) * .7));
+  mask-image:linear-gradient(to bottom,transparent 0,rgba(0,0,0,.4) calc(var(--ov) * .3),#000 calc(var(--ov) * .7))}
+/* Envie o convite: fundo opaco por baixo do degradê claro (antes o azul da página vazava na emenda) */
+html.fx .personal-invite::before{background-color:#9cc0e4}
+/* Abertura → céu: o céu entra por cima do pé da arte, em degradê, sem degrau de cor */
+html.fx .sky-passage{margin-top:-64px;-webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 64px);mask-image:linear-gradient(to bottom,transparent 0,#000 64px)}
+
+/* 2. Sinopse → Jornada: o título da arte não fica sob o degradê de fusão */
+html.fx main #jornada.fold.blend{
+  -webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 calc(var(--ov) * .45));mask-image:linear-gradient(to bottom,transparent 0,#000 calc(var(--ov) * .45))}
+
+/* 3. botão "Assistir ao vídeo": anel de luz pulsando e um reflexo que passa, convidando ao clique */
+html.fx .solo-cover-label{overflow:visible;isolation:isolate;
+  background:linear-gradient(105deg,#0b2f63 0%,#0b2f63 38%,#2a5d98 50%,#0b2f63 62%,#0b2f63 100%) 0 0 / 260% 100% no-repeat;
+  box-shadow:0 0 0 1px #e9bf73,0 6px 22px rgba(5,28,60,.45),0 0 18px rgba(255,214,140,.55);animation:fx-btn-shine 3.6s ease-in-out infinite}
+html.fx .solo-cover-label::after{content:"";position:absolute;inset:-2px;border-radius:inherit;pointer-events:none;z-index:-1;
+  box-shadow:0 0 0 2px rgba(255,222,150,.9),0 0 22px 6px rgba(255,214,140,.6);opacity:0;animation:fx-btn-ring 2.4s ease-out infinite}
+@keyframes fx-btn-ring{0%{opacity:.85;transform:scale(1)}80%,100%{opacity:0;transform:scale(1.16,1.5)}}
+@keyframes fx-btn-shine{0%,55%{background-position:100% 0}85%,100%{background-position:0 0}}
+html.fx .fx-off .solo-cover-label,html.fx .fx-off .solo-cover-label::after{animation-play-state:paused}
+
+/* 4. títulos do Solistas e do Elenco no estilo das artes (Cinzel dourado com contorno, como "Onde a eternidade começa") */
+html.fx .solists-head h2,html.fx .cast-carousel .cast-heading h2{
+  font:700 var(--t-title)/1.05 var(--f-caps)!important;letter-spacing:.04em;text-transform:none;
+  background:linear-gradient(180deg,#fff6d2 0%,#f7d98c 34%,#e2a945 58%,#b5781f 82%,#8a5713 100%);-webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 1px 0 #5a3608) drop-shadow(0 2px 1px rgba(60,34,4,.55)) drop-shadow(0 6px 16px rgba(6,32,70,.5))}
+html.fx .solists-eyebrow,html.fx .cast-carousel .cast-heading::before{font-weight:700!important;letter-spacing:.32em!important;color:#fff!important;
+  text-shadow:0 1px 2px rgba(5,28,60,.95),0 0 14px rgba(5,28,60,.7),0 0 2px rgba(5,28,60,.9)!important}
+
+/* 5. Sinopse: três quadros inclinados (Céu, Belém, Eternidade); o do centro em destaque.
+   Clicar num quadro do lado traz ele para o centro */
+html.fx .syn-carousel{position:relative;list-style:none;margin:clamp(.5rem,2vw,1.5rem) auto;padding:0;width:min(100%,60rem);
+  height:clamp(230px,33vw,400px);perspective:1400px}
+html.fx .syn-carousel li{position:absolute;left:50%;top:50%;width:clamp(170px,31vw,360px);aspect-ratio:570/435;
+  transform:translate(-50%,-50%) var(--pt);z-index:var(--pz,1);transition:transform .8s cubic-bezier(.2,.75,.2,1),filter .6s ease,opacity .6s ease}
+html.fx .syn-carousel li[data-pos="0"]{--pt:scale(1.28);--pz:3}
+html.fx .syn-carousel li[data-pos="-1"]{--pt:translateX(-100%) rotateY(16deg) scale(.9);filter:saturate(.9) brightness(.97)}
+html.fx .syn-carousel li[data-pos="1"]{--pt:translateX(100%) rotateY(-16deg) scale(.9);filter:saturate(.9) brightness(.97)}
+html.fx .syn-carousel button{display:block;width:100%;height:100%;padding:0;border:0;background:none;cursor:pointer;position:relative;
+  transform:skewX(-7deg);border-radius:18px;overflow:hidden;
+  box-shadow:0 0 0 2px rgba(241,205,132,.95),0 0 0 5px rgba(255,250,235,.55),0 22px 50px rgba(9,46,92,.35)}
+html.fx .syn-carousel li[data-pos="0"] button{cursor:default;box-shadow:0 0 0 2px #f1cd84,0 0 0 6px rgba(255,250,235,.7),0 0 34px rgba(255,214,140,.6),0 30px 70px rgba(9,46,92,.4)}
+html.fx .syn-carousel button:focus-visible{outline:3px solid #ffe2a3;outline-offset:6px}
+html.fx .syn-card-img{position:absolute;inset:-2% -8%;background:center / cover no-repeat;transform:skewX(7deg)}
+html.fx .syn-card-name{position:absolute;left:9%;bottom:9%;transform:skewX(7deg);padding:.4rem 1rem;border-radius:999px;
+  background:rgba(255,252,244,.94);border:1px solid #e9bf73;color:#12305a;font:700 clamp(.8rem,1.3vw,1rem)/1 var(--f-serif);letter-spacing:.02em;
+  box-shadow:0 4px 14px rgba(9,46,92,.25)}
+html.fx .syn-carousel li[data-pos="1"] .syn-card-name{left:auto;right:9%}
+html.fx .syn-carousel li[data-pos="0"] .syn-card-name{font-size:clamp(.9rem,1.4vw,1.1rem)}
+@media(max-width:700px){
+  html.fx .syn-carousel{height:clamp(190px,56vw,280px)}
+  html.fx .syn-carousel li{width:clamp(150px,46vw,240px)}
+  html.fx .syn-carousel li[data-pos="0"]{--pt:scale(1.12)}
+  html.fx .syn-carousel li[data-pos="-1"]{--pt:translateX(-66%) rotateY(18deg) scale(.72)}
+  html.fx .syn-carousel li[data-pos="1"]{--pt:translateX(66%) rotateY(-18deg) scale(.72)}
+}
+
+/* 6. brilho em algumas nuvens */
+.fx-glint{position:absolute;z-index:-1;width:calc(150px * var(--gk,1));height:calc(90px * var(--gk,1));translate:-50% -50%;pointer-events:none;border-radius:50%;
+  background:radial-gradient(closest-side,rgba(255,252,236,.95),rgba(255,226,160,.5) 40%,rgba(255,214,140,0) 100%);opacity:0;
+  animation:fx-glint 7s ease-in-out infinite}
+.fx-glint::after{content:"";position:absolute;left:50%;top:50%;width:70%;height:2px;translate:-50% -50%;border-radius:2px;
+  background:linear-gradient(90deg,transparent,rgba(255,255,248,.95),transparent)}
+@keyframes fx-glint{0%,100%{opacity:0;scale:.75}45%,60%{opacity:.85;scale:1}}
+.fx-off .fx-glint{animation-play-state:paused}
+@media(max-width:700px){.fx-glint{width:calc(100px * var(--gk,1));height:calc(60px * var(--gk,1))}}
+
+/* lens flare: aparece só nos trechos com luz na arte */
+.fx-flare{transition:opacity .25s linear}
+
+@media(prefers-reduced-motion:reduce){
+  html.fx .solo-cover-label,html.fx .solo-cover-label::after,.fx-glint{animation:none!important}
+  html.fx .syn-carousel li{transition:none}
+}
+/* 7. texto da Sinopse na fonte das artes: Cormorant Garamond itálico, marrom dourado */
+html.fx .synopsis-lead,html.fx .synopsis-text p,html.fx .synopsis-text p:first-child{
+  font-family:var(--f-serif)!important;font-style:italic!important;font-weight:600!important;color:#7a4436!important;
+  font-size:calc(var(--t-body) * 1.08)!important;line-height:1.55!important;letter-spacing:.005em}
+/* 8. Abertura no celular sem emendas: a faixa reta do lens flare saiu (parecia um corte),
+   o anel do flare não passa mais sobre o botão e o pé da arte se dissolve no céu */
+.fx-flare .fl-streak{display:none}
+@media(max-width:700px),(orientation:portrait){
+  .fx-flare .fl-c,.fx-flare .fl-e{display:none}
+  html.fx .fold-opening .desktop-art-wrap{
+    -webkit-mask-image:linear-gradient(180deg,transparent 0,#000 7%,#000 92%,rgba(0,0,0,.55) 97%,transparent 100%),linear-gradient(90deg,transparent 0,#000 3%,#000 97%,transparent 100%);
+    mask-image:linear-gradient(180deg,transparent 0,#000 7%,#000 92%,rgba(0,0,0,.55) 97%,transparent 100%),linear-gradient(90deg,transparent 0,#000 3%,#000 97%,transparent 100%)}
+}
+/* =====================================================================
+   EMENDAS NO CELULAR (aprovado em 29/11/2026)
+   1. Jornada → Solistas: topo dos Solistas começa em creme e passa ao céu
+      azul em ~56 px, sem linha reta no pé de nuvens da Jornada.
+   2. Envie o convite → Local: nuvem pendurada sobre o topo do Local,
+      acima da arte e antes do título; não recebe toque, sem animação.
+   Só até 700 px: tablet e desktop não mudam.
+   ===================================================================== */
+@media(max-width:700px){
+  html.fx .solists.blend::before{
+    background-image:
+      linear-gradient(to bottom,rgba(255,250,238,.95) 0,rgba(255,250,238,.6) 18px,rgba(255,250,238,0) 56px),
+      linear-gradient(rgba(255,250,238,0) 0%,rgba(255,250,238,0) 55%,rgba(255,246,228,.55) 100%),
+      url(ceu-raios.webp)!important}
+  html.fx main #local::before{
+    display:block!important;content:"";position:absolute;left:-10%;right:-10%;top:0;
+    height:clamp(34px,5vw,56px);z-index:3;pointer-events:none;
+    opacity:1!important;animation:none!important;transform:scaleY(-1)!important;
+    background:url(cloud-bank.webp) center top/100% auto no-repeat,
+      linear-gradient(to top,rgba(250,240,222,.9) 0,rgba(250,240,222,0) 45%)!important}
+}
+/* =====================================================================
+   AJUSTES DE ARTE (aprovado em 29/11/2026, 2a rodada)
+   1. Sinopse: titulo sem sombra.
+   2. Jornada: topo da arte sem esmaecimento, para nao cortar o titulo.
+   3. Elenco: fundo mais claro (menos veu azul).
+   4. Elenco: sem os nomes dos personagens.
+   ===================================================================== */
+html.fx .synopsis-head h2{filter:none!important}
+html.fx main #jornada.fold.blend{-webkit-mask-image:none!important;mask-image:none!important}
+html.fx #jornada .desktop-art-wrap{-webkit-mask-image:none!important;mask-image:none!important}
+html.fx #elenco::before{
+  background-image:
+    linear-gradient(rgba(190,214,240,.72),rgba(217,232,246,.28) 16%,rgba(248,251,254,.03) 46%,rgba(125,163,197,.16) 82%,#eff4f8),
+    url(../img/retratos/ceu-elenco.jpg)!important;
+  background-color:#9cc3e8!important}
+html.fx .cast-card-name{display:none!important}
+/* =====================================================================
+   BRILHO PASSANDO NOS BOTOES (aprovado em 29/11/2026)
+   Faixa de luz que varre os botoes (areas de clique sobre a arte + botoes reais).
+   ===================================================================== */
+@keyframes btn-glint{
+  0%{transform:translateX(-140%) skewX(-18deg);opacity:0}
+  12%{opacity:1}
+  60%{opacity:1}
+  100%{transform:translateX(140%) skewX(-18deg);opacity:0}
+}
+html.fx .hot{overflow:hidden;border-radius:12px}
+html.fx .action,html.fx .solo-cover{position:relative;overflow:hidden}
+html.fx .hot::after,html.fx .action::after,html.fx .solo-cover::after{
+  content:"";position:absolute;top:0;bottom:0;left:0;width:55%;
+  pointer-events:none;mix-blend-mode:screen;z-index:2;
+  background:linear-gradient(100deg,transparent 0,rgba(255,255,255,.6) 50%,transparent 100%);
+  transform:translateX(-140%) skewX(-18deg);
+  animation:btn-glint 4.2s ease-in-out infinite;animation-delay:1.5s}
+@media(prefers-reduced-motion:reduce){
+  html.fx .hot::after,html.fx .action::after,html.fx .solo-cover::after{animation:none;display:none}}
+/* =====================================================================
+   29/11 (3a rodada)
+   - Remove a seta (chevron) que pulsa perto do Abrir convite.
+   - Nuvem do topo do Local (mobile) menos artificial: degrade suave.
+   ===================================================================== */
+html.fx .hero-cta-nudge{display:none!important}
+@media(max-width:700px){
+  html.fx main #local::before{
+    background:linear-gradient(to top,rgba(249,244,235,.92) 0,rgba(249,244,235,.5) 45%,rgba(249,244,235,0) 100%)!important;
+    height:clamp(30px,5vw,52px)!important;transform:none!important;filter:blur(.5px)!important}
+}
+/* =====================================================================
+   EFEITOS DA ABERTURA — trombetas dos anjos (inspirado no previa-tema-ceu.html)
+   Aneis dourados que "soam" nas duas trombetas, ancorados na arte
+   (horizontal no desktop/tablet; vertical no celular).
+   ===================================================================== */
+@keyframes cel-trumpet{0%{transform:translate(-50%,-50%) scale(.15);opacity:0}16%{opacity:1}70%{opacity:.22}100%{transform:translate(-50%,-50%) scale(2.1);opacity:0}}
+html.fx .hero-effects::before,html.fx .hero-effects::after,html.fx .hero-clouds::before,html.fx .hero-clouds::after{
+  content:"";position:absolute;width:40px;height:40px;border-radius:50%;
+  border:2.5px solid rgba(255,235,175,.95);
+  box-shadow:0 0 22px rgba(255,214,130,.8),inset 0 0 12px rgba(255,222,150,.55);
+  transform:translate(-50%,-50%) scale(.15);opacity:0;pointer-events:none;z-index:4;
+  animation:cel-trumpet 3s cubic-bezier(.2,.6,.3,1) infinite}
+html.fx .hero-effects::before{left:28%;top:23%}
+html.fx .hero-effects::after{left:77.5%;top:19.5%;animation-delay:.4s}
+html.fx .hero-clouds::before{left:28%;top:23%;animation-delay:1.5s}
+html.fx .hero-clouds::after{left:77.5%;top:19.5%;animation-delay:1.9s}
+@media(max-width:700px){
+  html.fx .hero-effects::before{left:35%;top:43.5%}
+  html.fx .hero-effects::after{left:65%;top:43.5%}
+  html.fx .hero-clouds::before{left:35%;top:43.5%}
+  html.fx .hero-clouds::after{left:65%;top:43.5%}
+}
+@media(prefers-reduced-motion:reduce){
+  html.fx .hero-effects::before,html.fx .hero-effects::after,html.fx .hero-clouds::before,html.fx .hero-clouds::after{animation:none!important;opacity:.45;transform:translate(-50%,-50%) scale(1)}}
+/* Local (celular): tira a faixa creme que ficava por cima do azul (dobra sobre o azul) */
+@media(max-width:700px){html.fx main #local::before{display:none!important}}
+/* Remove a dobra A JORNADA (fica so a Sinopse) + tira o link do menu */
+html.fx #jornada{display:none!important}
+html.fx a[href="#jornada"]{display:none!important}
+/* rodapé: crédito de autoria (injetado pela fx.js) */
+html.fx .fx-credit{margin:clamp(1.4rem,4vw,2.4rem) auto 0;max-width:92%;text-align:center;
+  font:600 clamp(.58rem,2.5vw,.72rem)/1.6 var(--f-caps,"Outfit",sans-serif);letter-spacing:.12em;text-transform:uppercase;
+  color:#1c3c66;text-shadow:0 1px 6px rgba(255,252,240,.85)}
+html.fx .fx-credit a{color:#9a6a1a;font-weight:700;text-decoration:none;border-bottom:1px solid rgba(154,106,26,.5);white-space:nowrap}
+html.fx .fx-credit a:hover{color:#7a4c12;border-bottom-color:#7a4c12}
+/* celular: remove as camadas pesadas de tela cheia (veu + nuvens de passagem +
+   poeira) que causavam o "piscar ao rolar" e o peso. A entrada "abrir convite"
+   (fx-travel), as nuvens estaticas das dobras e as emendas suaves seguem. */
+@media(max-width:700px),(orientation:portrait){
+  html.fx .fx-veil,html.fx .fx-pass,html.fx .fx-dust{display:none!important}
+}
+/* camera guiada pela rolagem: manter SOMENTE na Abertura. Nas demais secoes a
+   arte fica estatica (zera as variaveis da camera) para a rolagem e a volta
+   ficarem fluidas, sem re-rasterizar as artes grandes a cada frame. */
+html.fx main > :not(.fold-opening){--fx-s:1!important;--fx-ty:0%!important;--fx-tx:0%!important;--fx-r:0deg!important}
+/* (fade por dobra removido: causava a secao ficar ~1s invisivel ao rolar rapido,
+   dando a sensacao de "faltando parte". A transicao entre dobras fica por conta
+   das faixas de nuvem nas emendas.) */
+/* fundo base: ceu suave no lugar do azul chapado (#0a4b84 do build), para que
+   qualquer juncao entre dobras leia como ceu claro, nunca um retangulo azul duro. */
+html.fx body{background:linear-gradient(180deg,#dbe8f6 0%,#bcd6f0 45%,#9cc0e4 100%)!important}
+/* faixa de nuvem sobre cada emenda, posicionada pela fx.js (seamBands) */
+.fx-bands{position:absolute;left:0;top:0;width:100%;z-index:4;pointer-events:none;overflow:hidden}
+.fx-band{position:absolute;left:50%;width:max(170vw,1300px);height:auto;transform:translate(-50%,-50%);
+  -webkit-mask-image:radial-gradient(58% 130% at 50% 50%,#000 24%,rgba(0,0,0,0) 70%);
+  mask-image:radial-gradient(58% 130% at 50% 50%,#000 24%,rgba(0,0,0,0) 70%);opacity:.92}
+html.fx-still .fx-bands{display:none}
+/* desktop/tablet-paisagem: as faixas de nuvem das emendas ficavam por cima de
+   informacoes - e nessas larguras as emendas ja estavam ok. Entao desligamos. */
+@media(min-width:701px) and (orientation:landscape){.fx-bands{display:none}}
+/* contagem regressiva (flutua nas nuvens entre a Abertura e o Convite) */
+.fx-countdown{position:absolute;z-index:5;display:flex;align-items:center;justify-content:space-around;gap:.1rem;
+  padding:0 .4rem;border-radius:12px;background:linear-gradient(180deg,rgba(11,30,54,.95),rgba(9,38,78,.92));
+  border:1.5px solid rgba(233,191,115,.8);box-shadow:0 8px 20px rgba(8,30,66,.42),inset 0 0 0 1px rgba(255,236,190,.22);
+  pointer-events:none;overflow:hidden}
+.fx-cd-cell{text-align:center;line-height:1}
+.fx-cd-num{display:block;font:700 clamp(.92rem,4.2vw,1.15rem)/1 "Cinzel",serif;color:#ffe3a6;text-shadow:0 1px 4px rgba(0,0,0,.5);font-variant-numeric:tabular-nums}
+.fx-cd-lab{display:block;margin-top:.1rem;font:600 clamp(.38rem,1.5vw,.48rem)/1 var(--f-caps,"Outfit",sans-serif);letter-spacing:.1em;color:#d9c08a}
+/* cintilacao dourada ao tocar no ceu */
+.fx-spark{position:fixed;z-index:70;pointer-events:none;width:30px;height:30px;margin:-15px 0 0 -15px;
+  background:radial-gradient(circle,rgba(255,248,224,.95) 0%,rgba(255,220,140,.6) 22%,rgba(255,220,140,0) 62%);
+  animation:fx-spark .6s ease-out forwards}
+.fx-spark::before{content:"";position:absolute;inset:0;
+  background:linear-gradient(#fff3c8,#fff3c8) 50%/2px 100% no-repeat,linear-gradient(#fff3c8,#fff3c8) 50%/100% 2px no-repeat;
+  -webkit-mask:radial-gradient(circle,#000 0%,transparent 72%);mask:radial-gradient(circle,#000 0%,transparent 72%)}
+@keyframes fx-spark{0%{transform:scale(.3) rotate(0);opacity:0}25%{opacity:1}100%{transform:scale(1.5) rotate(25deg);opacity:0}}
+@media(prefers-reduced-motion:reduce){.fx-spark{display:none}}
+/* Sinopse: cards com um flutuar sutil (usa 'translate', que compoe com o
+   transform de posicao do React - nao quebra o carrossel). */
+html.fx .syn-card-img{animation:fx-syn-float 5.6s ease-in-out infinite;will-change:translate}
+html.fx .syn-carousel li:nth-child(2) .syn-card-img{animation-delay:-1.9s}
+html.fx .syn-carousel li:nth-child(3) .syn-card-img{animation-delay:-3.6s}
+@keyframes fx-syn-float{0%,100%{translate:0 0}50%{translate:0 -7px}}
+html.fx-still .syn-card-img{animation:none}
+html.fx .fx-off .syn-card-img{animation-play-state:paused}
+/* Elenco: cards de recorte (Jesus/Maria/Espirito Santo) nao ficam transparentes quando nao sao o atual */
+html.fx .cast-card.has-cutout:not(.is-current){opacity:1!important}
+html.fx .cast-card.has-cutout:not(.is-current) .cast-card-photo{filter:saturate(.9) brightness(.9)!important}
