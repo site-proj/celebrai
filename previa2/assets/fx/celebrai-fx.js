@@ -533,7 +533,7 @@
       return n;
     });
     const place = () => {
-      cd.style.top = (cta.offsetTop - Math.round(host.getBoundingClientRect().height * 0.02)) + 'px';
+      cd.style.top = (cta.offsetTop - Math.round(host.getBoundingClientRect().height * 0.11)) + 'px';
       cd.style.left = (cta.offsetLeft + cta.offsetWidth / 2) + 'px';
     };
     const upd = () => {
