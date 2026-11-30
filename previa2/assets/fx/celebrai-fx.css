@@ -219,7 +219,7 @@ html.fx .cast-rail-count,html.fx .cast-rail-count b{color:#fff6df}
 /* celular e tablet em pé: a Jornada fica display:none aqui, então não há
    "ATO III · ETERNIDADE" no pé dela para proteger. Um fade mais longo funde o
    céu da Sinopse ao de Solistas e apaga a linha da emenda */
-@media(max-width:700px),(orientation:portrait){html.fx main #solistas{--ov:clamp(56px,15vw,96px)}}
+@media(max-width:700px),(orientation:portrait){html.fx main #solistas,html.fx main #elenco,html.fx main #compartilhar{--ov:clamp(56px,15vw,96px)}}
 
 /* Sinopse: o mesmo céu com raios dos Solistas, com nuvem no pé */
 html.fx .synopsis::after{content:"";position:absolute;z-index:-1;left:-10%;right:-10%;bottom:-2%;height:30%;pointer-events:none;
