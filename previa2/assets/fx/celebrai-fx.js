@@ -497,6 +497,25 @@
     host.appendChild(p);
   }
 
+  /* faixa de nuvem sobre cada emenda, para disfarcar a juncao entre as dobras.
+     Overlay no body (as secoes tem overflow:clip e nao deixam uma nuvem vazar
+     pela borda), reposicionado quando o layout muda. */
+  function seamBands() {
+    if (RM) return;
+    const main = document.querySelector('main#inicio');
+    if (!main) return;
+    let host = document.querySelector('.fx-bands');
+    if (!host) { host = el('div', 'fx-bands', document.body); host.setAttribute('aria-hidden', 'true'); }
+    host.style.height = Math.round(main.getBoundingClientRect().bottom + scrollY) + 'px';
+    host.innerHTML = '';
+    const secs = [...main.children].filter((s) => getComputedStyle(s).display !== 'none' && !s.classList.contains('fold-opening') && s.id !== 'convite' && s.id !== 'abertura');
+    secs.forEach((s, i) => {
+      const y = Math.round(s.getBoundingClientRect().top + scrollY);
+      const im = img(i % 2 ? 'cloud-bank-2.webp' : 'cloud-bank.webp', 'fx-band', host);
+      im.style.top = y + 'px';
+    });
+  }
+
   whenReady(() => {
     buildFixed();
     buildSeams();
@@ -507,7 +526,8 @@
     hookNavigation();
     synopsisFront(8);
     footerCredit();
-    const remeasure = () => { clearTimeout(measure.t); measure.t = setTimeout(() => { measure(innerWidth !== lastW); wake(); }, 120); };
+    seamBands();
+    const remeasure = () => { clearTimeout(measure.t); measure.t = setTimeout(() => { measure(innerWidth !== lastW); seamBands(); wake(); }, 120); };
     addEventListener('resize', () => {
       // barra do navegador do celular: só a altura muda, até ~160 px. Nada é remedido.
       if (mobile && innerWidth === lastW && Math.abs(innerHeight - vh) < 160) return;

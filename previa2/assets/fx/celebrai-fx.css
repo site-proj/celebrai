@@ -645,6 +645,12 @@ html.fx-still [data-fx-fold-in]{animation:none}
 /* fundo base: ceu suave no lugar do azul chapado (#0a4b84 do build), para que
    qualquer juncao entre dobras leia como ceu claro, nunca um retangulo azul duro. */
 html.fx body{background:linear-gradient(180deg,#dbe8f6 0%,#bcd6f0 45%,#9cc0e4 100%)!important}
+/* faixa de nuvem sobre cada emenda, posicionada pela fx.js (seamBands) */
+.fx-bands{position:absolute;left:0;top:0;width:100%;z-index:4;pointer-events:none;overflow:hidden}
+.fx-band{position:absolute;left:50%;width:max(170vw,1300px);height:auto;transform:translate(-50%,-50%);
+  -webkit-mask-image:radial-gradient(58% 130% at 50% 50%,#000 24%,rgba(0,0,0,0) 70%);
+  mask-image:radial-gradient(58% 130% at 50% 50%,#000 24%,rgba(0,0,0,0) 70%);opacity:.92}
+html.fx-still .fx-bands{display:none}
 /* Elenco: cards de recorte (Jesus/Maria/Espirito Santo) nao ficam transparentes quando nao sao o atual */
 html.fx .cast-card.has-cutout:not(.is-current){opacity:1!important}
 html.fx .cast-card.has-cutout:not(.is-current) .cast-card-photo{filter:saturate(.9) brightness(.9)!important}
