@@ -621,11 +621,13 @@ html.fx .hero-clouds::after{left:77.5%;top:19.5%;animation-delay:1.9s}
 /* Remove a dobra A JORNADA (fica so a Sinopse) + tira o link do menu */
 html.fx #jornada{display:none!important}
 html.fx a[href="#jornada"]{display:none!important}
-/* rodapé: logo Renascer (branco no arquivo) recolorido em dourado via mascara */
-html.fx .fx-renascer{width:clamp(118px,32vw,148px);aspect-ratio:900/263;margin:clamp(1rem,3vw,1.6rem) auto .1rem;
-  background:linear-gradient(180deg,#f4dc96,#dcab3f 48%,#a9741f);
-  -webkit-mask:url(../marca/renascer.webp) center/contain no-repeat;mask:url(../marca/renascer.webp) center/contain no-repeat;
-  filter:drop-shadow(0 1px 4px rgba(120,80,10,.28))}
+/* rodapé: logos (Louvor Nacional + Renascer, brancos nos arquivos) recoloridos em
+   dourado via mascara, lado a lado, com a legenda "Nacional e Internacional". */
+html.fx .fx-marcas{display:flex;align-items:center;justify-content:center;gap:clamp(.7rem,3vw,1.3rem);flex-wrap:wrap;margin:clamp(1rem,3vw,1.6rem) auto .15rem}
+html.fx .fx-mk{background:linear-gradient(180deg,#f4dc96,#dcab3f 48%,#a9741f);filter:drop-shadow(0 1px 4px rgba(120,80,10,.28))}
+html.fx .fx-mk-renascer{width:clamp(108px,30vw,138px);aspect-ratio:900/263;-webkit-mask:url(../marca/renascer.webp) center/contain no-repeat;mask:url(../marca/renascer.webp) center/contain no-repeat}
+html.fx .fx-mk-nacional{width:clamp(42px,12vw,56px);aspect-ratio:208/254;-webkit-mask:url(../marca/marca-nacional.webp) center/contain no-repeat;mask:url(../marca/marca-nacional.webp) center/contain no-repeat}
+html.fx .fx-marcas-cap{text-align:center;font:600 clamp(.5rem,1.6vw,.6rem)/1.3 var(--f-caps,"Outfit",sans-serif);letter-spacing:.14em;text-transform:uppercase;color:#1c3c66;text-shadow:0 1px 5px rgba(255,252,240,.82);margin-bottom:.2rem}
 /* rodapé: crédito de autoria (injetado pela fx.js) */
 html.fx .fx-credit{margin:clamp(1.4rem,4vw,2.4rem) auto 0;max-width:92%;text-align:center;
   font:600 clamp(.58rem,2.5vw,.72rem)/1.6 var(--f-caps,"Outfit",sans-serif);letter-spacing:.12em;text-transform:uppercase;

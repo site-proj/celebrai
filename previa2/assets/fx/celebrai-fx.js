@@ -488,9 +488,11 @@
   function footerCredit() {
     const host = document.querySelector('.celebrai-finale .finale-content') || document.querySelector('main#inicio > footer');
     if (!host || host.querySelector('.fx-credit')) return;
-    const logo = el('div', 'fx-renascer', host); // logo Renascer (recolorido em dourado via mascara)
-    logo.setAttribute('role', 'img');
-    logo.setAttribute('aria-label', 'Renascer');
+    // logos (Louvor Nacional + Renascer) recoloridos em dourado via mascara, com legenda
+    const marcas = el('div', 'fx-marcas', host);
+    const mk1 = el('div', 'fx-mk fx-mk-nacional', marcas); mk1.setAttribute('role', 'img'); mk1.setAttribute('aria-label', 'Louvor Nacional');
+    const mk2 = el('div', 'fx-mk fx-mk-renascer', marcas); mk2.setAttribute('role', 'img'); mk2.setAttribute('aria-label', 'Renascer');
+    const cap = el('div', 'fx-marcas-cap', host); cap.textContent = 'Nacional e Internacional';
     const p = document.createElement('p');
     p.className = 'fx-credit';
     const a = document.createElement('a');
