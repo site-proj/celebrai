@@ -116,7 +116,7 @@ html.fx .solists.blend{background:none!important}
 html.fx .solists.blend::before,html.fx .personal-invite::before,html.fx .synopsis::before{
   content:"";position:absolute;z-index:-1;inset:0;left:0;right:0;top:0;bottom:0;width:auto;height:auto;filter:none;pointer-events:none;
   background:linear-gradient(180deg,rgba(255,250,238,.0) 0%,rgba(255,250,238,0) 55%,rgba(255,246,228,.55) 100%),
-    url(ceu-raios.webp) center 78% / cover no-repeat,#5d97d4;
+    url(ceu-raios.webp) center 35% / cover no-repeat,#5d97d4;
   -webkit-mask-image:linear-gradient(to bottom,transparent,#000 var(--ov));
   mask-image:linear-gradient(to bottom,transparent,#000 var(--ov));
   scale:calc(var(--fx-s,1) + .04);translate:var(--fx-tx,0) calc(var(--fx-ty,0%) * .7);rotate:var(--fx-r,0deg)}
