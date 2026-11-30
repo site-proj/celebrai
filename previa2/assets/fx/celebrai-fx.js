@@ -165,7 +165,7 @@
   /* ---------- poeira dourada (sprite pronto em vez de gradiente por partícula) ---------- */
   let motes = [], sprite = null;
   function seedDust() {
-    const n = RM ? 0 : mobile ? 14 : 30;
+    const n = RM ? 0 : mobile ? 0 : 30; // celular: sem poeira (reduz peso e piscar)
     motes = Array.from({ length: n }, () => ({
       x: Math.random(), y: Math.random(), z: .3 + Math.random() * .9,
       r: .5 + Math.random() * 1.3, vx: (Math.random() - .5) * .004, vy: -.002 - Math.random() * .005,

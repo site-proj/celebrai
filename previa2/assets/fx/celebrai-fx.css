@@ -369,7 +369,9 @@ html.fx .sky-passage{margin-top:-2px;
     url(cloud-bank-2.webp) center 72% / max(140%,1000px) auto no-repeat,
     linear-gradient(180deg,#e8d9c8 0%,#f1f4f8 28%,#cfe0f1 60%,#7aa8d8 88%,#4583c5 100%)}
 @media(max-width:700px),(orientation:portrait){
-  html.fx .sky-passage{background:url(cloud-bank.webp) center top / 330% auto no-repeat,
+  /* celular: encurta o trecho de ceu entre Abertura e Convite (o build punha
+     65svh ~528px) para o Convite aparecer logo ao rolar, com passagem curta */
+  html.fx .sky-passage{height:clamp(150px,24svh,210px);background:url(cloud-bank.webp) center top / 330% auto no-repeat,
     url(cloud-wisp.webp) 30% 42% / 240% auto no-repeat,
     url(cloud-bank-2.webp) center 72% / 300% auto no-repeat,
     linear-gradient(180deg,#e2d8d6 0%,#f1f4f8 28%,#c4dbf2 60%,#3d8ad8 88%,#0874d6 100%)}
@@ -624,6 +626,12 @@ html.fx .fx-credit{margin:clamp(1.4rem,4vw,2.4rem) auto 0;max-width:92%;text-ali
   color:#1c3c66;text-shadow:0 1px 6px rgba(255,252,240,.85)}
 html.fx .fx-credit a{color:#9a6a1a;font-weight:700;text-decoration:none;border-bottom:1px solid rgba(154,106,26,.5);white-space:nowrap}
 html.fx .fx-credit a:hover{color:#7a4c12;border-bottom-color:#7a4c12}
+/* celular: remove as camadas pesadas de tela cheia (veu + nuvens de passagem +
+   poeira) que causavam o "piscar ao rolar" e o peso. A entrada "abrir convite"
+   (fx-travel), as nuvens estaticas das dobras e as emendas suaves seguem. */
+@media(max-width:700px),(orientation:portrait){
+  html.fx .fx-veil,html.fx .fx-pass,html.fx .fx-dust{display:none!important}
+}
 /* Elenco: cards de recorte (Jesus/Maria/Espirito Santo) nao ficam transparentes quando nao sao o atual */
 html.fx .cast-card.has-cutout:not(.is-current){opacity:1!important}
 html.fx .cast-card.has-cutout:not(.is-current) .cast-card-photo{filter:saturate(.9) brightness(.9)!important}
