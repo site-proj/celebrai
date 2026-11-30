@@ -147,7 +147,7 @@ html.fx .personal-invite{background:none!important;color:#173b6a}
 html.fx .personal-invite::before{background:
     linear-gradient(180deg,rgba(252,247,237,.96) 0,rgba(252,247,237,.8) clamp(30px,5vw,70px),rgba(250,243,228,.4) clamp(70px,11vw,150px),rgba(248,240,224,0) clamp(120px,20vw,260px)),
     linear-gradient(90deg,rgba(255,250,240,.28),rgba(255,250,240,0) 55%),
-    url(ceu-raios.webp) 50% 85% / cover no-repeat,#5d97d4}
+    url(ceu-raios.webp) center 30% / cover no-repeat,#9cc0e4}
 html.fx .personal-invite::after{content:"";position:absolute;z-index:-1;left:-12%;right:-12%;top:auto;bottom:-4%;width:auto;height:38%;filter:none;
   background:url(cloud-bank.webp) center bottom / 100% auto no-repeat;opacity:1;animation:fx-drift 30s ease-in-out infinite alternate-reverse}
 html.fx .personal-content:not(.personal-share){padding:clamp(1.4rem,3vw,2.4rem);border-radius:22px;
@@ -557,8 +557,9 @@ html.fx main #jornada.fold.blend{-webkit-mask-image:none!important;mask-image:no
 html.fx #jornada .desktop-art-wrap{-webkit-mask-image:none!important;mask-image:none!important}
 html.fx #elenco::before{
   background-image:
-    linear-gradient(rgba(248,251,254,.10),rgba(248,251,254,.03) 50%,rgba(125,163,197,.16) 82%,#eff4f8),
-    url(../img/retratos/ceu-elenco.jpg)!important}
+    linear-gradient(rgba(190,214,240,.72),rgba(217,232,246,.28) 16%,rgba(248,251,254,.03) 46%,rgba(125,163,197,.16) 82%,#eff4f8),
+    url(../img/retratos/ceu-elenco.jpg)!important;
+  background-color:#9cc3e8!important}
 html.fx .cast-card-name{display:none!important}
 /* =====================================================================
    BRILHO PASSANDO NOS BOTOES (aprovado em 29/11/2026)
