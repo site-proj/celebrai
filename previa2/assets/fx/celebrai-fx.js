@@ -449,6 +449,23 @@
   }
 
   /* ---------- início ---------- */
+  /* Sinopse: deixa o quadro "Eternidade" à frente por padrão.
+     A troca é controlada pelo React (os <li> usam data-pos: 0 = frente).
+     No carregamento a Sinopse ainda está escondida (data-fx-rv), então damos
+     um clique na Eternidade e ela já aparece à frente, sem salto visível.
+     O clicar-e-trocar dos outros quadros continua funcionando normalmente. */
+  function synopsisFront(tries) {
+    const car = document.querySelector('.syn-carousel');
+    const etern = car && [...car.children].find((li) => /eternidade/i.test(li.textContent || ''));
+    if (!etern) { if (tries > 0) setTimeout(() => synopsisFront(tries - 1), 200); return; }
+    if (etern.getAttribute('data-pos') === '0') return; // já está à frente
+    const hit = etern.querySelector('button,[role="button"],figure,img') || etern.firstElementChild;
+    if (hit) hit.click();
+    // re-verifica depois de a troca assentar; o teste data-pos===0 no topo
+    // evita clicar de novo quando a Eternidade já estiver à frente
+    if (tries > 0) setTimeout(() => synopsisFront(tries - 1), 400);
+  }
+
   whenReady(() => {
     buildFixed();
     buildSeams();
@@ -456,6 +473,7 @@
     cloudGlints();
     pauseOffscreen();
     hookNavigation();
+    synopsisFront(8);
     const remeasure = () => { clearTimeout(measure.t); measure.t = setTimeout(() => { measure(innerWidth !== lastW); wake(); }, 120); };
     addEventListener('resize', () => {
       // barra do navegador do celular: só a altura muda, até ~160 px. Nada é remedido.
