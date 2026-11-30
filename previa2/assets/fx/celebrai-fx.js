@@ -516,13 +516,13 @@
     });
   }
 
-  /* contagem regressiva para o evento, logo ACIMA do botao "ABRIR CONVITE" na
-     abertura (a primeira tela, vista por todos antes de abrir o convite). */
+  /* contagem regressiva no lugar do botao "Como chegar" do Convite: mesmo tamanho
+     e visual de botao, mostrando a contagem. O clique do mapa sai (o Local ja tem
+     "Abrir no mapa"). */
   function countdown() {
-    const ab = document.querySelector('#abertura');
-    const cta = ab && ab.querySelector('.hero-cta');
-    const host = cta && cta.parentElement; // .hero-camera: acompanha a arte
-    if (!host || host.querySelector('.fx-countdown')) return;
+    const hot = [...document.querySelectorAll('#convite .hot')].find((h) => /como chegar/i.test(h.textContent || ''));
+    if (!hot || document.querySelector('.fx-countdown')) return;
+    const host = hot.offsetParent || hot.parentElement;
     const target = new Date('2026-12-19T20:00:00-03:00').getTime();
     const cd = el('div', 'fx-countdown', host);
     cd.setAttribute('aria-label', 'Contagem regressiva para a cantata');
@@ -533,8 +533,11 @@
       return n;
     });
     const place = () => {
-      cd.style.top = (cta.offsetTop - Math.round(host.getBoundingClientRect().height * 0.11)) + 'px';
-      cd.style.left = (cta.offsetLeft + cta.offsetWidth / 2) + 'px';
+      hot.style.visibility = 'hidden'; // tira o botao "Como chegar" da arte (o clique do mapa)
+      cd.style.top = hot.offsetTop + 'px';
+      cd.style.left = hot.offsetLeft + 'px';
+      cd.style.width = hot.offsetWidth + 'px';
+      cd.style.height = hot.offsetHeight + 'px';
     };
     const upd = () => {
       const ms = Math.max(0, target - Date.now());
