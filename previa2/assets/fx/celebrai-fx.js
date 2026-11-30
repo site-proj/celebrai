@@ -391,6 +391,19 @@
     nodes.forEach((n) => io.observe(n));
   }
 
+  /* transicao elegante por dobra: cada secao (menos a Abertura) faz um fade
+     suave ao entrar na tela. So opacity -> leve e fluido, uma vez so. Substitui
+     a camera guiada pela rolagem (que pesava no celular). */
+  function foldReveals() {
+    const folds = sections.filter((s) => !s.classList.contains('fold-opening'));
+    folds.forEach((s) => s.setAttribute('data-fx-fold', ''));
+    if (RM) { folds.forEach((s) => s.setAttribute('data-fx-fold-in', '')); return; }
+    const io = new IntersectionObserver((entries) => entries.forEach((e) => {
+      if (e.isIntersecting) { e.target.setAttribute('data-fx-fold-in', ''); io.unobserve(e.target); }
+    }), { threshold: .05, rootMargin: '0px 0px 12% 0px' });
+    folds.forEach((s) => io.observe(s));
+  }
+
   /* brilho em algumas nuvens: pontos de luz dourada nas bordas das nuvens, acendendo devagar */
   function cloudGlints() {
     if (RM) return;
@@ -488,6 +501,7 @@
     buildFixed();
     buildSeams();
     reveals();
+    foldReveals();
     cloudGlints();
     pauseOffscreen();
     hookNavigation();

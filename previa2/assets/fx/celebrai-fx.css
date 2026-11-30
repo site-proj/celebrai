@@ -632,6 +632,16 @@ html.fx .fx-credit a:hover{color:#7a4c12;border-bottom-color:#7a4c12}
 @media(max-width:700px),(orientation:portrait){
   html.fx .fx-veil,html.fx .fx-pass,html.fx .fx-dust{display:none!important}
 }
+/* camera guiada pela rolagem: manter SOMENTE na Abertura. Nas demais secoes a
+   arte fica estatica (zera as variaveis da camera) para a rolagem e a volta
+   ficarem fluidas, sem re-rasterizar as artes grandes a cada frame. */
+html.fx main > :not(.fold-opening){--fx-s:1!important;--fx-ty:0%!important;--fx-tx:0%!important;--fx-r:0deg!important}
+/* transicao elegante por dobra: fade suave ao entrar na tela. Usa ANIMACAO (nao
+   um estado opacity:0) para a dobra nunca sumir se o observer falhar - por
+   padrao fica visivel, e a animacao so toca quando ela entra na tela. */
+html.fx [data-fx-fold-in]{animation:fx-fold-in 1s ease both}
+@keyframes fx-fold-in{from{opacity:0}to{opacity:1}}
+html.fx-still [data-fx-fold-in]{animation:none}
 /* Elenco: cards de recorte (Jesus/Maria/Espirito Santo) nao ficam transparentes quando nao sao o atual */
 html.fx .cast-card.has-cutout:not(.is-current){opacity:1!important}
 html.fx .cast-card.has-cutout:not(.is-current) .cast-card-photo{filter:saturate(.9) brightness(.9)!important}
