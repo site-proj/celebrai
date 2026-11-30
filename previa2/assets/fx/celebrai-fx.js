@@ -516,6 +516,42 @@
     });
   }
 
+  /* contagem regressiva para o evento, flutuando nas nuvens entre a Abertura e o
+     Convite. Cria expectativa sem cobrir nenhuma arte. */
+  function countdown() {
+    const sky = document.querySelector('.sky-passage');
+    if (!sky || sky.querySelector('.fx-countdown')) return;
+    if (getComputedStyle(sky).position === 'static') sky.style.position = 'relative';
+    const target = new Date('2026-12-19T20:00:00-03:00').getTime();
+    const cd = el('div', 'fx-countdown', sky);
+    cd.setAttribute('aria-label', 'Contagem regressiva para a cantata');
+    const nums = [['DIAS'], ['HORAS'], ['MIN'], ['SEG']].map(([l]) => {
+      const c = el('div', 'fx-cd-cell', cd);
+      const n = el('b', 'fx-cd-num', c); n.textContent = '00';
+      const s = el('span', 'fx-cd-lab', c); s.textContent = l;
+      return n;
+    });
+    const upd = () => {
+      const ms = Math.max(0, target - Date.now());
+      const parts = [Math.floor(ms / 864e5), Math.floor(ms % 864e5 / 36e5), Math.floor(ms % 36e5 / 6e4), Math.floor(ms % 6e4 / 1e3)];
+      parts.forEach((v, i) => { nums[i].textContent = String(v).padStart(2, '0'); });
+    };
+    upd();
+    setInterval(upd, 1000);
+  }
+
+  /* toque/clique no ceu faz nascer uma cintilacao dourada ali (interacao leve) */
+  function skySparkle() {
+    if (RM) return;
+    addEventListener('pointerdown', (e) => {
+      if (e.target.closest('a,button,input,textarea,select,label,[role="button"],.hot,.fx-countdown,.menu')) return;
+      const s = el('span', 'fx-spark', document.body);
+      s.style.left = e.clientX + 'px';
+      s.style.top = e.clientY + 'px';
+      s.addEventListener('animationend', () => s.remove());
+    }, { passive: true });
+  }
+
   whenReady(() => {
     buildFixed();
     buildSeams();
@@ -527,6 +563,8 @@
     synopsisFront(8);
     footerCredit();
     seamBands();
+    countdown();
+    skySparkle();
     const remeasure = () => { clearTimeout(measure.t); measure.t = setTimeout(() => { measure(innerWidth !== lastW); seamBands(); wake(); }, 120); };
     addEventListener('resize', () => {
       // barra do navegador do celular: só a altura muda, até ~160 px. Nada é remedido.

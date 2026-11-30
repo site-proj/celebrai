@@ -649,6 +649,23 @@ html.fx body{background:linear-gradient(180deg,#dbe8f6 0%,#bcd6f0 45%,#9cc0e4 10
   -webkit-mask-image:radial-gradient(58% 130% at 50% 50%,#000 24%,rgba(0,0,0,0) 70%);
   mask-image:radial-gradient(58% 130% at 50% 50%,#000 24%,rgba(0,0,0,0) 70%);opacity:.92}
 html.fx-still .fx-bands{display:none}
+/* contagem regressiva (flutua nas nuvens entre a Abertura e o Convite) */
+.fx-countdown{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:6;display:flex;gap:.45rem;
+  padding:.55rem .7rem;border-radius:15px;background:linear-gradient(180deg,rgba(11,30,54,.8),rgba(9,38,78,.68));
+  border:1px solid rgba(233,191,115,.55);box-shadow:0 10px 28px rgba(8,30,66,.42),inset 0 0 0 1px rgba(255,236,190,.22);
+  -webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px);pointer-events:none;max-width:94vw}
+.fx-cd-cell{min-width:3.1rem;text-align:center}
+.fx-cd-num{display:block;font:700 clamp(1.3rem,5.4vw,1.75rem)/1 "Cinzel",serif;color:#ffe3a6;text-shadow:0 1px 6px rgba(0,0,0,.4);font-variant-numeric:tabular-nums}
+.fx-cd-lab{display:block;margin-top:.32rem;font:600 clamp(.5rem,1.6vw,.6rem)/1 var(--f-caps,"Outfit",sans-serif);letter-spacing:.16em;color:#d9c08a}
+/* cintilacao dourada ao tocar no ceu */
+.fx-spark{position:fixed;z-index:70;pointer-events:none;width:30px;height:30px;margin:-15px 0 0 -15px;
+  background:radial-gradient(circle,rgba(255,248,224,.95) 0%,rgba(255,220,140,.6) 22%,rgba(255,220,140,0) 62%);
+  animation:fx-spark .6s ease-out forwards}
+.fx-spark::before{content:"";position:absolute;inset:0;
+  background:linear-gradient(#fff3c8,#fff3c8) 50%/2px 100% no-repeat,linear-gradient(#fff3c8,#fff3c8) 50%/100% 2px no-repeat;
+  -webkit-mask:radial-gradient(circle,#000 0%,transparent 72%);mask:radial-gradient(circle,#000 0%,transparent 72%)}
+@keyframes fx-spark{0%{transform:scale(.3) rotate(0);opacity:0}25%{opacity:1}100%{transform:scale(1.5) rotate(25deg);opacity:0}}
+@media(prefers-reduced-motion:reduce){.fx-spark{display:none}}
 /* Elenco: cards de recorte (Jesus/Maria/Espirito Santo) nao ficam transparentes quando nao sao o atual */
 html.fx .cast-card.has-cutout:not(.is-current){opacity:1!important}
 html.fx .cast-card.has-cutout:not(.is-current) .cast-card-photo{filter:saturate(.9) brightness(.9)!important}
