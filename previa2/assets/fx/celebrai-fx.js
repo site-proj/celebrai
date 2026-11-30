@@ -466,6 +466,24 @@
     if (tries > 0) setTimeout(() => synopsisFront(tries - 1), 400);
   }
 
+  /* rodapé: crédito de autoria. Injetado pela camada fx (o app React não o inclui).
+     Louvor Nacional Renascer / Fabinho Amaral, com o @ linkando o Instagram. */
+  function footerCredit() {
+    const host = document.querySelector('.celebrai-finale .finale-content') || document.querySelector('main#inicio > footer');
+    if (!host || host.querySelector('.fx-credit')) return;
+    const p = document.createElement('p');
+    p.className = 'fx-credit';
+    const a = document.createElement('a');
+    a.href = 'https://www.instagram.com/fal.binhoo/';
+    a.target = '_blank';
+    a.rel = 'noopener noreferrer';
+    a.textContent = '@fal.binhoo';
+    p.append('Criado por Louvor Nacional Renascer — por Fabinho Amaral (');
+    p.append(a);
+    p.append(')');
+    host.appendChild(p);
+  }
+
   whenReady(() => {
     buildFixed();
     buildSeams();
@@ -474,6 +492,7 @@
     pauseOffscreen();
     hookNavigation();
     synopsisFront(8);
+    footerCredit();
     const remeasure = () => { clearTimeout(measure.t); measure.t = setTimeout(() => { measure(innerWidth !== lastW); wake(); }, 120); };
     addEventListener('resize', () => {
       // barra do navegador do celular: só a altura muda, até ~160 px. Nada é remedido.

@@ -618,6 +618,12 @@ html.fx .hero-clouds::after{left:77.5%;top:19.5%;animation-delay:1.9s}
 /* Remove a dobra A JORNADA (fica so a Sinopse) + tira o link do menu */
 html.fx #jornada{display:none!important}
 html.fx a[href="#jornada"]{display:none!important}
+/* rodapé: crédito de autoria (injetado pela fx.js) */
+html.fx .fx-credit{margin:clamp(1.4rem,4vw,2.4rem) auto 0;max-width:92%;text-align:center;
+  font:600 clamp(.58rem,2.5vw,.72rem)/1.6 var(--f-caps,"Outfit",sans-serif);letter-spacing:.12em;text-transform:uppercase;
+  color:#1c3c66;text-shadow:0 1px 6px rgba(255,252,240,.85)}
+html.fx .fx-credit a{color:#9a6a1a;font-weight:700;text-decoration:none;border-bottom:1px solid rgba(154,106,26,.5);white-space:nowrap}
+html.fx .fx-credit a:hover{color:#7a4c12;border-bottom-color:#7a4c12}
 /* Elenco: cards de recorte (Jesus/Maria/Espirito Santo) nao ficam transparentes quando nao sao o atual */
 html.fx .cast-card.has-cutout:not(.is-current){opacity:1!important}
 html.fx .cast-card.has-cutout:not(.is-current) .cast-card-photo{filter:saturate(.9) brightness(.9)!important}
