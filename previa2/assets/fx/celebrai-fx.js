@@ -516,14 +516,15 @@
     });
   }
 
-  /* contagem regressiva para o evento, flutuando nas nuvens entre a Abertura e o
-     Convite. Cria expectativa sem cobrir nenhuma arte. */
+  /* contagem regressiva para o evento, logo ACIMA do botao "ABRIR CONVITE" na
+     abertura (a primeira tela, vista por todos antes de abrir o convite). */
   function countdown() {
-    const sky = document.querySelector('.sky-passage');
-    if (!sky || sky.querySelector('.fx-countdown')) return;
-    if (getComputedStyle(sky).position === 'static') sky.style.position = 'relative';
+    const ab = document.querySelector('#abertura');
+    const cta = ab && ab.querySelector('.hero-cta');
+    const host = cta && cta.parentElement; // .hero-camera: acompanha a arte
+    if (!host || host.querySelector('.fx-countdown')) return;
     const target = new Date('2026-12-19T20:00:00-03:00').getTime();
-    const cd = el('div', 'fx-countdown', sky);
+    const cd = el('div', 'fx-countdown', host);
     cd.setAttribute('aria-label', 'Contagem regressiva para a cantata');
     const nums = [['DIAS'], ['HORAS'], ['MIN'], ['SEG']].map(([l]) => {
       const c = el('div', 'fx-cd-cell', cd);
@@ -531,13 +532,18 @@
       const s = el('span', 'fx-cd-lab', c); s.textContent = l;
       return n;
     });
+    const place = () => {
+      cd.style.top = (cta.offsetTop - Math.round(host.getBoundingClientRect().height * 0.02)) + 'px';
+      cd.style.left = (cta.offsetLeft + cta.offsetWidth / 2) + 'px';
+    };
     const upd = () => {
       const ms = Math.max(0, target - Date.now());
       const parts = [Math.floor(ms / 864e5), Math.floor(ms % 864e5 / 36e5), Math.floor(ms % 36e5 / 6e4), Math.floor(ms % 6e4 / 1e3)];
       parts.forEach((v, i) => { nums[i].textContent = String(v).padStart(2, '0'); });
     };
-    upd();
+    place(); upd();
     setInterval(upd, 1000);
+    countdown.place = place;
   }
 
   /* toque/clique no ceu faz nascer uma cintilacao dourada ali (interacao leve) */
@@ -565,7 +571,7 @@
     seamBands();
     countdown();
     skySparkle();
-    const remeasure = () => { clearTimeout(measure.t); measure.t = setTimeout(() => { measure(innerWidth !== lastW); seamBands(); wake(); }, 120); };
+    const remeasure = () => { clearTimeout(measure.t); measure.t = setTimeout(() => { measure(innerWidth !== lastW); seamBands(); if (countdown.place) countdown.place(); wake(); }, 120); };
     addEventListener('resize', () => {
       // barra do navegador do celular: só a altura muda, até ~160 px. Nada é remedido.
       if (mobile && innerWidth === lastW && Math.abs(innerHeight - vh) < 160) return;
