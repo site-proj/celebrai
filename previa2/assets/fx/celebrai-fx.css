@@ -711,3 +711,23 @@ html.fx .cast-card.has-cutout:not(.is-current) .cast-card-photo{filter:saturate(
     mask-image:linear-gradient(to bottom,transparent 0,#000 clamp(96px,11vw,240px))!important;
   }
 }
+
+/* =====================================================================
+   previa2 (01/12/2026): EMENDA #local NO DESKTOP/TABLET
+   A arte "Onde a eternidade começa" tem fundo azul chapado atras; o topo
+   da arte encostava na nuvem da secao de cima numa LINHA RETA dura.
+   Ponte de nuvem (cloud-bank.webp) no #local::before, invertida e esmaecida
+   na base, dissolve a emenda — mesma tecnica ja usada no celular.
+   So min-width:701 (o mobile trata/oculta via regras @media max-width:700).
+   ===================================================================== */
+@media(min-width:701px){
+  html.fx main #local::before{
+    display:block!important;content:""!important;position:absolute!important;
+    left:-5%!important;right:-5%!important;top:0!important;bottom:auto!important;
+    height:clamp(100px,12vw,190px)!important;z-index:3!important;pointer-events:none!important;
+    opacity:1!important;animation:none!important;transform:scaleY(-1)!important;filter:blur(.4px)!important;
+    background:url(cloud-bank.webp) center top/100% auto no-repeat!important;
+    -webkit-mask-image:linear-gradient(to bottom,#000 0,#000 50%,transparent 100%)!important;
+    mask-image:linear-gradient(to bottom,#000 0,#000 50%,transparent 100%)!important;
+  }
+}
