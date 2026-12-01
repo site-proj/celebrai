@@ -490,9 +490,10 @@
     if (!host || host.querySelector('.fx-credit')) return;
     // logos (Louvor Nacional + Renascer) recoloridos em dourado via mascara, com legenda
     const marcas = el('div', 'fx-marcas', host);
-    const mk1 = el('div', 'fx-mk fx-mk-nacional', marcas); mk1.setAttribute('role', 'img'); mk1.setAttribute('aria-label', 'Louvor Nacional');
+    const grp = el('div', 'fx-mk-group', marcas);
+    const mk1 = el('div', 'fx-mk fx-mk-nacional', grp); mk1.setAttribute('role', 'img'); mk1.setAttribute('aria-label', 'Louvor Nacional');
+    const cap = el('div', 'fx-marcas-cap', grp); cap.textContent = 'Nacional e Internacional';
     const mk2 = el('div', 'fx-mk fx-mk-renascer', marcas); mk2.setAttribute('role', 'img'); mk2.setAttribute('aria-label', 'Renascer');
-    const cap = el('div', 'fx-marcas-cap', host); cap.textContent = 'Nacional e Internacional';
     const p = document.createElement('p');
     p.className = 'fx-credit';
     const a = document.createElement('a');
@@ -504,6 +505,15 @@
     p.append(a);
     p.append(')');
     host.appendChild(p);
+  }
+
+  /* marca da Igreja Renascer no topo da abertura (canto superior esquerdo, sobre o ceu) */
+  function headerBrand() {
+    const host = document.getElementById('abertura');
+    if (!host || host.querySelector('.fx-brand-top')) return;
+    const b = el('div', 'fx-brand-top', host);
+    b.setAttribute('role', 'img');
+    b.setAttribute('aria-label', 'Igreja Renascer em Cristo');
   }
 
   /* faixa de nuvem sobre cada emenda, para disfarcar a juncao entre as dobras.
@@ -582,6 +592,7 @@
     hookNavigation();
     synopsisFront(8);
     footerCredit();
+    headerBrand();
     seamBands();
     countdown();
     skySparkle();
