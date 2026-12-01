@@ -697,3 +697,17 @@ html.fx .fx-off .syn-card-img{animation-play-state:paused}
 /* Elenco: cards de recorte (Jesus/Maria/Espirito Santo) nao ficam transparentes quando nao sao o atual */
 html.fx .cast-card.has-cutout:not(.is-current){opacity:1!important}
 html.fx .cast-card.has-cutout:not(.is-current) .cast-card-photo{filter:saturate(.9) brightness(.9)!important}
+
+/* ===== previa2: suavização de emendas no desktop/tablet (A+C) ===== */
+@media (min-width:701px){
+  html.fx main .fold.blend:not(.fold-opening){
+    -webkit-mask-image:linear-gradient(to bottom,transparent 0,rgba(0,0,0,.4) clamp(42px,5vw,110px),#000 clamp(96px,11vw,240px))!important;
+    mask-image:linear-gradient(to bottom,transparent 0,rgba(0,0,0,.4) clamp(42px,5vw,110px),#000 clamp(96px,11vw,240px))!important;
+  }
+  html.fx .solists.blend::before,
+  html.fx .personal-invite::before,
+  html.fx .celebrai-finale::after{
+    -webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 clamp(96px,11vw,240px))!important;
+    mask-image:linear-gradient(to bottom,transparent 0,#000 clamp(96px,11vw,240px))!important;
+  }
+}
