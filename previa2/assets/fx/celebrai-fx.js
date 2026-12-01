@@ -488,12 +488,11 @@
   function footerCredit() {
     const host = document.querySelector('.celebrai-finale .finale-content') || document.querySelector('main#inicio > footer');
     if (!host || host.querySelector('.fx-credit')) return;
-    // logos (Louvor Nacional + Renascer) recoloridos em dourado via mascara, com legenda
+    // logo Louvor Nacional recolorido em dourado via mascara, com legenda, centralizado
     const marcas = el('div', 'fx-marcas', host);
     const grp = el('div', 'fx-mk-group', marcas);
     const mk1 = el('div', 'fx-mk fx-mk-nacional', grp); mk1.setAttribute('role', 'img'); mk1.setAttribute('aria-label', 'Louvor Nacional');
     const cap = el('div', 'fx-marcas-cap', grp); cap.textContent = 'Nacional e Internacional';
-    const mk2 = el('div', 'fx-mk fx-mk-renascer', marcas); mk2.setAttribute('role', 'img'); mk2.setAttribute('aria-label', 'Renascer');
     const p = document.createElement('p');
     p.className = 'fx-credit';
     const a = document.createElement('a');
