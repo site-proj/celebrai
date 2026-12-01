@@ -552,12 +552,14 @@
       return n;
     });
     const place = () => {
-      // ocupa o lugar do botao "Como chegar" (mesmo tamanho), mostrando a contagem
+      // ocupa o lugar do botao "Como chegar", cobrindo-o por completo (a arte do pilulo
+      // dourado "COMO CHEGAR" e um pouco maior que a area clicavel, por isso expandimos).
       hot.style.visibility = 'hidden'; // tira o "Como chegar" (o Local tem "Abrir no mapa")
-      cd.style.top = hot.offsetTop + 'px';
-      cd.style.left = hot.offsetLeft + 'px';
-      cd.style.width = hot.offsetWidth + 'px';
-      cd.style.height = hot.offsetHeight + 'px';
+      const padX = Math.round(hot.offsetWidth * 0.11) + 4, padY = 7;
+      cd.style.top = (hot.offsetTop - padY) + 'px';
+      cd.style.left = (hot.offsetLeft - padX) + 'px';
+      cd.style.width = (hot.offsetWidth + padX * 2) + 'px';
+      cd.style.height = (hot.offsetHeight + padY * 2) + 'px';
     };
     const upd = () => {
       const ms = Math.max(0, target - Date.now());
