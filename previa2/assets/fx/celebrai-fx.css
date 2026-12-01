@@ -668,7 +668,7 @@ html.fx body{background:linear-gradient(180deg,#dbe8f6 0%,#bcd6f0 45%,#9cc0e4 10
 html.fx-still .fx-bands{display:none}
 /* desktop/tablet-paisagem: as faixas de nuvem das emendas ficavam por cima de
    informacoes - e nessas larguras as emendas ja estavam ok. Entao desligamos. */
-@media(min-width:701px) and (orientation:landscape){.fx-bands{display:block}}
+@media(min-width:701px) and (orientation:landscape){.fx-bands{display:none}}
 /* contagem regressiva (flutua nas nuvens entre a Abertura e o Convite) */
 .fx-countdown{position:absolute;z-index:5;display:flex;align-items:center;justify-content:space-around;gap:.1rem;
   padding:0 .4rem;border-radius:14px;background:linear-gradient(180deg,rgb(11,30,54),rgb(9,38,78));
