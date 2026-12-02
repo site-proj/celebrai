@@ -564,7 +564,22 @@ html.fx #elenco::before{
     linear-gradient(rgba(190,214,240,.72),rgba(217,232,246,.28) 16%,rgba(248,251,254,.03) 46%,rgba(125,163,197,.16) 82%,#eff4f8),
     url(../img/retratos/ceu-elenco.jpg)!important;
   background-color:#9cc3e8!important}
-html.fx .cast-card-name{display:none!important}
+/* nomes dos personagens visíveis quando a foto entra (02/12) */
+/* legibilidade: pílula escura atrás do nome (ouro claro vs. céu claro) */
+html.fx .cast-card-name{
+  display:inline-block!important;
+  background:rgba(7,26,56,.66)!important;
+  padding:.12em .62em .16em!important;
+  border-radius:.55em!important;
+  box-shadow:0 2px 10px rgba(5,20,45,.4);
+}
+/* recortes (Jesus/Espírito Santo/Maria) numa camada GPU estável:
+   evita o "piscar" (re-rasterização da máscara+fundo+blur) ao escalar o card */
+html.fx .cast-card.has-cutout .cast-card-photo,
+html.fx .cast-card.has-cutout .cast-card-photo img{
+  transform:translateZ(0);
+  -webkit-backface-visibility:hidden;backface-visibility:hidden;
+}
 /* =====================================================================
    BRILHO PASSANDO NOS BOTOES (aprovado em 29/11/2026)
    Faixa de luz que varre os botoes (areas de clique sobre a arte + botoes reais).
@@ -709,5 +724,25 @@ html.fx .cast-card.has-cutout:not(.is-current) .cast-card-photo{filter:saturate(
   html.fx .celebrai-finale::after{
     -webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 clamp(96px,11vw,240px))!important;
     mask-image:linear-gradient(to bottom,transparent 0,#000 clamp(96px,11vw,240px))!important;
+  }
+}
+
+/* =====================================================================
+   previa2 (01/12/2026): EMENDA #local NO DESKTOP/TABLET
+   A arte "Onde a eternidade começa" tem fundo azul chapado atras; o topo
+   da arte encostava na nuvem da secao de cima numa LINHA RETA dura.
+   Ponte de nuvem (cloud-bank.webp) no #local::before, invertida e esmaecida
+   na base, dissolve a emenda — mesma tecnica ja usada no celular.
+   So min-width:701 (o mobile trata/oculta via regras @media max-width:700).
+   ===================================================================== */
+@media(min-width:701px){
+  html.fx main #local::before{
+    display:block!important;content:""!important;position:absolute!important;
+    left:-5%!important;right:-5%!important;top:0!important;bottom:auto!important;
+    height:clamp(100px,12vw,190px)!important;z-index:3!important;pointer-events:none!important;
+    opacity:1!important;animation:none!important;transform:scaleY(-1)!important;filter:blur(.4px)!important;
+    background:url(cloud-bank.webp) center top/100% auto no-repeat!important;
+    -webkit-mask-image:linear-gradient(to bottom,#000 0,#000 50%,transparent 100%)!important;
+    mask-image:linear-gradient(to bottom,#000 0,#000 50%,transparent 100%)!important;
   }
 }
