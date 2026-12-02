@@ -564,7 +564,7 @@ html.fx #elenco::before{
     linear-gradient(rgba(190,214,240,.72),rgba(217,232,246,.28) 16%,rgba(248,251,254,.03) 46%,rgba(125,163,197,.16) 82%,#eff4f8),
     url(../img/retratos/ceu-elenco.jpg)!important;
   background-color:#9cc3e8!important}
-html.fx .cast-card-name{display:none!important}
+/* nomes dos personagens visíveis quando a foto entra (02/12) */
 /* =====================================================================
    BRILHO PASSANDO NOS BOTOES (aprovado em 29/11/2026)
    Faixa de luz que varre os botoes (areas de clique sobre a arte + botoes reais).
