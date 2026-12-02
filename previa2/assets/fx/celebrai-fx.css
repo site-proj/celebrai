@@ -573,6 +573,13 @@ html.fx .cast-card-name{
   border-radius:.55em!important;
   box-shadow:0 2px 10px rgba(5,20,45,.4);
 }
+/* recortes (Jesus/Espírito Santo/Maria) numa camada GPU estável:
+   evita o "piscar" (re-rasterização da máscara+fundo+blur) ao escalar o card */
+html.fx .cast-card.has-cutout .cast-card-photo,
+html.fx .cast-card.has-cutout .cast-card-photo img{
+  transform:translateZ(0);
+  -webkit-backface-visibility:hidden;backface-visibility:hidden;
+}
 /* =====================================================================
    BRILHO PASSANDO NOS BOTOES (aprovado em 29/11/2026)
    Faixa de luz que varre os botoes (areas de clique sobre a arte + botoes reais).
