@@ -565,6 +565,15 @@ html.fx #elenco::before{
     url(../img/retratos/ceu-elenco.jpg)!important;
   background-color:#9cc3e8!important}
 /* nomes dos personagens visíveis quando a foto entra (02/12) */
+/* legibilidade: pílula escura atrás do nome (ouro claro vs. céu claro) */
+html.fx .cast-card-name{
+  display:inline-block!important;
+  background:rgba(7,26,56,.6)!important;
+  padding:.12em .62em .16em!important;
+  border-radius:.55em!important;
+  -webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);
+  box-shadow:0 2px 10px rgba(5,20,45,.4);
+}
 /* =====================================================================
    BRILHO PASSANDO NOS BOTOES (aprovado em 29/11/2026)
    Faixa de luz que varre os botoes (areas de clique sobre a arte + botoes reais).
