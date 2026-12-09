@@ -766,19 +766,22 @@ html.fx .cast-card.has-cutout:not(.is-current) .cast-card-photo{filter:saturate(
      e o título ficava apagado. Agora o esmaecimento termina em --ov.
    Só vale em telas largas; o celular não muda.
    ===================================================================== */
-/* 2026-12-09 (revisão final, escolha do Fabinho): arte INTEIRA centralizada.
-   O espelho mostrava a emenda; o desfoque ficou ruim. Em janelas largas/baixas
-   a arte fica inteira no centro e as sobras laterais são CÉU LISO (degradê azul
-   -> claro, nos tons da arte), sem textura, desfoque ou espelho. A borda lateral
-   da arte esmaece só 2,5% para não marcar um corte seco. */
+/* 2026-12-09 — ARTE NOVA 16:9 da abertura (01-abertura-16x9.jpg, enviada pelo Fabinho,
+   sem menu pintado e com folga em cima/embaixo). Desktop/tela deitada: a arte COBRE a tela
+   inteira (sem faixas, espelho, desfoque ou borda apagada); sobra só um pouco de céu/chão
+   em janelas mais baixas. Clique do botão e brilhos realinhados à arte nova. Celular igual. */
 @media (min-width:701px) and (orientation:landscape){
-  html.fx .fold-opening .hero-fill{filter:none!important;inset:0!important;
-    background:linear-gradient(180deg,#3f86d6 0%,#7fb2e6 45%,#cfe0f2 78%,#f1ede8 100%)!important}
-  html.fx .fold-opening .desktop-art-wrap{
-    -webkit-mask-image:linear-gradient(180deg,transparent 0,#000 2%,#000 92%,rgba(0,0,0,.55) 97%,transparent 100%),linear-gradient(90deg,transparent 0,#000 2.5%,#000 97.5%,transparent 100%)!important;
-    -webkit-mask-composite:source-in!important;
-    mask-image:linear-gradient(180deg,transparent 0,#000 2%,#000 92%,rgba(0,0,0,.55) 97%,transparent 100%),linear-gradient(90deg,transparent 0,#000 2.5%,#000 97.5%,transparent 100%)!important;
-    mask-composite:intersect!important}
+  html.fx .fold-opening{--crop:0;--art-h:941;height:100svh;min-height:0!important}
+  html.fx .fold-opening .hero-fill{display:none!important}
+  html.fx .fold-opening .hero-camera{--cw:max(100vw,calc(100svh * 1672 / 941));position:absolute!important;
+    left:50%;top:0;width:var(--cw)!important;margin:calc((100svh - var(--cw) * 941 / 1672) * .6) 0 0 calc(var(--cw) / -2)!important}
+  html.fx .fold-opening .desktop-art-wrap{aspect-ratio:1672/941!important;
+    -webkit-mask-image:linear-gradient(180deg,#000 0,#000 94%,transparent 100%)!important;
+    mask-image:linear-gradient(180deg,#000 0,#000 94%,transparent 100%)!important}
+  html.fx .fold-opening .desktop-art{margin-top:0!important}
+  html.fx .fold-opening .hero-mark-shine{left:34%;top:30.5%;width:32%;height:11%}
+  html.fx .fold-opening .hero-mark-glint{left:49.7%;top:41.9%;width:8%}
+  html.fx .fold-opening .hero-rays,html.fx .fold-opening .hero-city-glow,html.fx .fold-opening .hero-halo{top:62%}
 }
 /* Emendas (tablet em pé incluído): o esmaecimento do topo de cada dobra termina
    em --ov, onde a seção de cima termina. Solistas e Envie o convite usam o fundo
