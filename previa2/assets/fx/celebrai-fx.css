@@ -751,3 +751,29 @@ html.fx .cast-card.has-cutout:not(.is-current) .cast-card-photo{filter:saturate(
     mask-image:linear-gradient(to bottom,#000 0,#000 50%,transparent 100%)!important;
   }
 }
+
+/* =====================================================================
+   2026-12-09 — DESKTOP: abertura sem "imagem incompleta" nas laterais e
+   emendas sem faixa (aprovado pelo Fabinho).
+   - Em janelas largas/baixas a arte da abertura é encaixada pela altura e
+     sobram faixas nas laterais: elas passam a mostrar a própria arte,
+     ampliada e desfocada (continuação natural das colunas e do céu), e a
+     borda da arte se desfaz mais devagar (3% -> 7%). Topo esmaece menos
+     (7% -> 2%) para não cortar "CANTATA DE NATAL".
+   - Emendas: a máscara do topo de cada dobra terminava em ~208px, mas a
+     seção de cima só cobre --ov (80px no Convite/Frentes, 44px no Local);
+     abaixo disso aparecia o fundo claro da página (a "faixa" com linha reta)
+     e o título ficava apagado. Agora o esmaecimento termina em --ov.
+   Só vale em telas largas; o celular não muda.
+   ===================================================================== */
+@media (min-width:701px) and (orientation:landscape){
+  html.fx .fold-opening .hero-fill{inset:-70px!important;
+    background:url(../img/desktop/com-texto/01-abertura.jpg) center/cover no-repeat!important;
+    filter:blur(34px) saturate(1.08) brightness(1.04)!important}
+  html.fx .fold-opening .desktop-art-wrap{
+    -webkit-mask-image:linear-gradient(180deg,transparent 0,#000 2%,#000 92%,rgba(0,0,0,.55) 97%,transparent 100%),linear-gradient(90deg,transparent 0,#000 7%,#000 93%,transparent 100%)!important;
+    mask-image:linear-gradient(180deg,transparent 0,#000 2%,#000 92%,rgba(0,0,0,.55) 97%,transparent 100%),linear-gradient(90deg,transparent 0,#000 7%,#000 93%,transparent 100%)!important}
+  html.fx main .fold.blend:not(.fold-opening){
+    -webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 var(--ov))!important;
+    mask-image:linear-gradient(to bottom,transparent 0,#000 var(--ov))!important}
+}
