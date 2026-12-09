@@ -766,13 +766,24 @@ html.fx .cast-card.has-cutout:not(.is-current) .cast-card-photo{filter:saturate(
      e o título ficava apagado. Agora o esmaecimento termina em --ov.
    Só vale em telas largas; o celular não muda.
    ===================================================================== */
+/* 2026-12-09 (revisão, escolha do Fabinho: opção B) — o desfoque das laterais
+   ficou ruim. Agora as sobras laterais mostram a BORDA DA PRÓPRIA ARTE ESPELHADA,
+   nítida: as colunas, arcos e nuvens continuam sem emenda. A arte não esmaece
+   mais nas laterais (o espelho encosta pixel a pixel). Topo esmaece só 2%. */
 @media (min-width:701px) and (orientation:landscape){
-  html.fx .fold-opening .hero-fill{inset:-70px!important;
-    background:url(../img/desktop/com-texto/01-abertura.jpg) center/cover no-repeat!important;
-    filter:blur(34px) saturate(1.08) brightness(1.04)!important}
+  html.fx .fold-opening .hero-fill{filter:none!important;background:#5d97d4!important}
   html.fx .fold-opening .desktop-art-wrap{
-    -webkit-mask-image:linear-gradient(180deg,transparent 0,#000 2%,#000 92%,rgba(0,0,0,.55) 97%,transparent 100%),linear-gradient(90deg,transparent 0,#000 7%,#000 93%,transparent 100%)!important;
-    mask-image:linear-gradient(180deg,transparent 0,#000 2%,#000 92%,rgba(0,0,0,.55) 97%,transparent 100%),linear-gradient(90deg,transparent 0,#000 7%,#000 93%,transparent 100%)!important}
+    -webkit-mask-image:linear-gradient(180deg,transparent 0,#000 2%,#000 92%,rgba(0,0,0,.55) 97%,transparent 100%)!important;
+    mask-image:linear-gradient(180deg,transparent 0,#000 2%,#000 92%,rgba(0,0,0,.55) 97%,transparent 100%)!important}
+  /* cópias espelhadas à esquerda e à direita da arte, com o mesmo corte do menu
+     (fundo alinhado embaixo = topo cortado igual ao da arte) e o mesmo esmaecimento */
+  html.fx .fold-opening .hero-camera::before,
+  html.fx .fold-opening .hero-camera::after{content:"";position:absolute;top:0;bottom:0;width:100%;pointer-events:none;
+    background:url(../img/desktop/com-texto/01-abertura.jpg) center 100%/100% auto no-repeat;transform:scaleX(-1);
+    -webkit-mask-image:linear-gradient(180deg,transparent 0,#000 2%,#000 92%,rgba(0,0,0,.55) 97%,transparent 100%);
+    mask-image:linear-gradient(180deg,transparent 0,#000 2%,#000 92%,rgba(0,0,0,.55) 97%,transparent 100%)}
+  html.fx .fold-opening .hero-camera::before{right:100%}
+  html.fx .fold-opening .hero-camera::after{left:100%}
 }
 /* Emendas (tablet em pé incluído): o esmaecimento do topo de cada dobra termina
    em --ov, onde a seção de cima termina. Solistas e Envie o convite usam o fundo
