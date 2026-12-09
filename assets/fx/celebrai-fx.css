@@ -773,7 +773,14 @@ html.fx .cast-card.has-cutout:not(.is-current) .cast-card-photo{filter:saturate(
   html.fx .fold-opening .desktop-art-wrap{
     -webkit-mask-image:linear-gradient(180deg,transparent 0,#000 2%,#000 92%,rgba(0,0,0,.55) 97%,transparent 100%),linear-gradient(90deg,transparent 0,#000 7%,#000 93%,transparent 100%)!important;
     mask-image:linear-gradient(180deg,transparent 0,#000 2%,#000 92%,rgba(0,0,0,.55) 97%,transparent 100%),linear-gradient(90deg,transparent 0,#000 7%,#000 93%,transparent 100%)!important}
-  html.fx main .fold.blend:not(.fold-opening){
+}
+/* Emendas (tablet em pé incluído): o esmaecimento do topo de cada dobra termina
+   em --ov, onde a seção de cima termina. Solistas e Envie o convite usam o fundo
+   no ::before e tinham o mesmo descompasso (esmaecia ~208px com 80px de
+   sobreposição, deixando uma linha reta na emenda). */
+@media (min-width:701px){
+  html.fx main .fold.blend:not(.fold-opening),
+  html.fx .solists.blend::before,html.fx .personal-invite::before{
     -webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 var(--ov))!important;
     mask-image:linear-gradient(to bottom,transparent 0,#000 var(--ov))!important}
 }
